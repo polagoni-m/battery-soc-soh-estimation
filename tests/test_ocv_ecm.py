@@ -100,7 +100,7 @@ def test_lookup_is_bilinear_and_clamped():
 
 
 def test_hppc_window_fit_recovers_known_parameters():
-    """Synthetic HPPC-like window generated with a known 2RC model; the fit recovers it."""
+    """Synthetic HPPC-like window simulated from a known 2RC model; the fit recovers it."""
     true = np.array([0.021, 0.006, 4.0, 0.012, 150.0])
     h = 0.1
     t = np.arange(0, 1500, h)
