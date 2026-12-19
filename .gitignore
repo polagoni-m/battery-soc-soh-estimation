@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+build/
+c/build/
+*.part
+*.mat
+*.asv
+slprj/
+*.slxc
+matlab/work/
+*_ert_rtw/
+*_grt_rtw/
