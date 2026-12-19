@@ -34,8 +34,9 @@ class CoulombCounter:
         self.soc = soc0
 
     def step(self, i, v, temp, dt):
+        soc = self.soc
         self.soc -= dt * i / (3600.0 * self.q)
-        return self.soc
+        return soc
 
 
 class FastTables:
@@ -151,19 +152,13 @@ class _ModelFilter:
 
 
 class EKF(_ModelFilter):
+    """Extended Kalman filter. step(i_k, v_k) corrects the prior for sample k with v_k,
+    returns the posterior SOC at sample k, then predicts the prior for sample k+1 with i_k."""
     name = "EKF"
 
     def step(self, i, v, temp, dt):
         r0, r, a, b = self._params(temp, dt)
-        # predict
-        A = np.eye(self.nx)
-        A[1:1 + self.n_rc, 1:1 + self.n_rc] = np.diag(a)
-        if self.est_bias:
-            A[0, -1] = dt / (3600.0 * self.q)
-            A[1:1 + self.n_rc, -1] = -b
-        self.x = self._f(self.x, i, a, b, dt)
-        self.P = A @ self.P @ A.T + self._Q(dt)
-        # update
+        # update with the measurement of this sample
         C = np.zeros(self.nx)
         C[0] = self.tab.ocv_and_slope(min(max(self.x[0], 0.0), 1.0), temp)[1]
         C[1:1 + self.n_rc] = -1.0
@@ -175,10 +170,20 @@ class EKF(_ModelFilter):
         self.x = self.x + K * innov
         self.P = self.P - np.outer(K, C @ self.P)
         self.P = 0.5 * (self.P + self.P.T)
-        return self.x[0]
+        soc_post = self.x[0]
+        # predict to the next sample
+        A = np.eye(self.nx)
+        A[1:1 + self.n_rc, 1:1 + self.n_rc] = np.diag(a)
+        if self.est_bias:
+            A[0, -1] = dt / (3600.0 * self.q)
+            A[1:1 + self.n_rc, -1] = -b
+        self.x = self._f(self.x, i, a, b, dt)
+        self.P = A @ self.P @ A.T + self._Q(dt)
+        return soc_post
 
 
 class UKF(_ModelFilter):
+    """Unscented Kalman filter (scaled sigma points, additive noise); same step convention."""
     name = "UKF"
 
     def __init__(self, *a, alpha: float = 1.0, beta: float = 2.0, kappa: float = 0.0, **k):
@@ -201,11 +206,6 @@ class UKF(_ModelFilter):
     def step(self, i, v, temp, dt):
         r0, r, a, b = self._params(temp, dt)
         X = self._sigma()
-        Xp = np.array([self._f(x, i, a, b, dt) for x in X])
-        self.x = self.wm @ Xp
-        d = Xp - self.x
-        self.P = (self.wc[:, None] * d).T @ d + self._Q(dt)
-        X = self._sigma()
         Y = np.array([self._h(x, i, r0, temp) for x in X])
         yhat = self.wm @ Y
         dy = Y - yhat
@@ -216,7 +216,13 @@ class UKF(_ModelFilter):
         self.x = self.x + K * (v - yhat)
         self.P = self.P - np.outer(K, K) * S
         self.P = 0.5 * (self.P + self.P.T)
-        return self.x[0]
+        soc_post = self.x[0]
+        X = self._sigma()
+        Xp = np.array([self._f(x, i, a, b, dt) for x in X])
+        self.x = self.wm @ Xp
+        d = Xp - self.x
+        self.P = (self.wc[:, None] * d).T @ d + self._Q(dt)
+        return soc_post
 
 
 def run_filter(filt, i, v, temp, dt: float = 1.0):

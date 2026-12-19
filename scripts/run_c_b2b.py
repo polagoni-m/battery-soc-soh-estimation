@@ -57,7 +57,7 @@ def ekf_case(name, i, v, temp, q, soc0, tune, p, tab, work: Path):
     t0 = time.perf_counter()
     for k in range(len(arr)):
         f.step(float(arr[k, 0]), float(arr[k, 1]), float(arr[k, 2]), 1.0)
-        py[k] = f.x
+        py[k] = f.x            # prior for the next sample (C replay logs the same)
     us_py = 1e6 * (time.perf_counter() - t0) / len(arr)
     d = np.abs(py - c_out)
     return {"case": name, "steps": int(len(arr)), "max_abs_diff_soc": float(d[:, 0].max()),

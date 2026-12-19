@@ -23,7 +23,8 @@ typedef struct {
 } ekf_t;
 
 void ekf_init(ekf_t *f, const ekf_config_t *cfg, double soc0, double p0_soc);
-/* One predict + update step; returns the SOC estimate. */
+/* Correct the prior for this sample with v, return the posterior SOC, then predict the
+ * prior for the next sample with i (same order as batt/estimators.py). */
 double ekf_step(ekf_t *f, double i, double v, double temp, double dt);
 
 /* Table helpers (also used by tests). */

@@ -85,23 +85,8 @@ double ekf_step(ekf_t *f, double i, double v, double temp, double dt)
         a[j + 1] = exp(-dt / tau[j]);
         b[j] = r[j] * (1.0 - a[j + 1]);
     }
-    /* predict */
     double *x = f->x;
-    double x0 = x[0] - dt * i / (3600.0 * f->cfg.q_ah);
-    double x1 = a[1] * x[1] + b[0] * i;
-    double x2 = a[2] * x[2] + b[1] * i;
-    x[0] = x0; x[1] = x1; x[2] = x2;
-    double qd[EKF_NX];
-    double t = dt * f->cfg.sigma_i / (3600.0 * f->cfg.q_ah);
-    qd[0] = t * t;
-    qd[1] = f->cfg.sigma_vrc * f->cfg.sigma_vrc;
-    qd[2] = qd[1];
-    for (int m = 0; m < EKF_NX; m++) {
-        for (int n = 0; n < EKF_NX; n++) {
-            f->P[m][n] = (a[m] * f->P[m][n]) * a[n] + (m == n ? qd[m] : 0.0);
-        }
-    }
-    /* update */
+    /* update with the measurement of this sample */
     double ocv, slope, dummy;
     cell_ocv_and_slope(clamp01(x[0]), temp, &dummy, &slope);
     cell_ocv_and_slope(x[0], temp, &ocv, &dummy);
@@ -126,5 +111,21 @@ double ekf_step(ekf_t *f, double i, double v, double temp, double dt)
             f->P[n][m] = s;
         }
     }
-    return x[0];
+    double soc_post = x[0];
+    /* predict to the next sample */
+    double x0 = x[0] - dt * i / (3600.0 * f->cfg.q_ah);
+    double x1 = a[1] * x[1] + b[0] * i;
+    double x2 = a[2] * x[2] + b[1] * i;
+    x[0] = x0; x[1] = x1; x[2] = x2;
+    double qd[EKF_NX];
+    double t = dt * f->cfg.sigma_i / (3600.0 * f->cfg.q_ah);
+    qd[0] = t * t;
+    qd[1] = f->cfg.sigma_vrc * f->cfg.sigma_vrc;
+    qd[2] = qd[1];
+    for (int m = 0; m < EKF_NX; m++) {
+        for (int n = 0; n < EKF_NX; n++) {
+            f->P[m][n] = (a[m] * f->P[m][n]) * a[n] + (m == n ? qd[m] : 0.0);
+        }
+    }
+    return soc_post;
 }
