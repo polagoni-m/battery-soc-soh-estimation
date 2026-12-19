@@ -1,0 +1,283 @@
+{
+  "lg_hg2": {
+    "title": "LG 18650HG2 Li-ion Battery Data and Example Deep Neural Network xEV SOC Estimator Script",
+    "doi": "10.17632/cp3473x7xv.3",
+    "url": "https://data.mendeley.com/datasets/cp3473x7xv/3",
+    "licence": "CC BY 4.0",
+    "files": [
+      {
+        "filename": "11-27-18_20.41 585_C20DisCh_0degC_LGHG2.mat",
+        "local": "0degC/C20DisCh.mat",
+        "temp_c": 0,
+        "test": "C20DisCh",
+        "size": 69105,
+        "sha256": "1ab57d4107193a2802c0d1cce695a5bead00289d676e714d26fe63b6cb402da4"
+      },
+      {
+        "filename": "11-26-18_22.46 585_HPPC_0degC_LGHG2.mat",
+        "local": "0degC/HPPC.mat",
+        "temp_c": 0,
+        "test": "HPPC",
+        "size": 641052,
+        "sha256": "308bb12a50311ca18bab3df23eb1f81166a6d299df7016e76e726e93c103b389"
+      },
+      {
+        "filename": "11-30-18_08.39 589_HWFET_0degC_LGHG2.mat",
+        "local": "0degC/HWFET.mat",
+        "temp_c": 0,
+        "test": "HWFET",
+        "size": 1263900,
+        "sha256": "bdc353382ac07e337c92d111face6e6e26c084b6e819166d6ac5b4b3b8627b3d"
+      },
+      {
+        "filename": "11-30-18_13.24 589_LA92_0degC_LGHG2.mat",
+        "local": "0degC/LA92.mat",
+        "temp_c": 0,
+        "test": "LA92",
+        "size": 2073993,
+        "sha256": "a8ac9a841636396047a31f42b5530285132a9e87364bd23b3f308c4e95b82330"
+      },
+      {
+        "filename": "11-30-18_23.20 589_Mixed1_0degC_LGHG2.mat",
+        "local": "0degC/Mixed1.mat",
+        "temp_c": 0,
+        "test": "Mixed1",
+        "size": 1718732,
+        "sha256": "d6e08388f9ab4c7a0b6d2fde4336fe2759f8141f2c6ebae7015cce2026f87416"
+      },
+      {
+        "filename": "01-12-18_04.35 589_Mixed2_0degC_LGHG2.mat",
+        "local": "0degC/Mixed2.mat",
+        "temp_c": 0,
+        "test": "Mixed2",
+        "size": 1844620,
+        "sha256": "ba24a8ab55b2856afcf8c047773e41fb6e9bdfd8399fc705a619a12e7a41d88c"
+      },
+      {
+        "filename": "11-30-18_01.23 589_UDDS_0degC_LGHG2.mat",
+        "local": "0degC/UDDS.mat",
+        "temp_c": 0,
+        "test": "UDDS",
+        "size": 3491286,
+        "sha256": "a3e4fe8d27d99d5bf12ec60e5016e1145a6b814cfcf2fd591e9ee43c9e7a2568"
+      },
+      {
+        "filename": "11-30-18_19.02 589_US06_0degC_LGHG2.mat",
+        "local": "0degC/US06.mat",
+        "temp_c": 0,
+        "test": "US06",
+        "size": 894226,
+        "sha256": "390867012617455b692787e1b59f829b4784387277efa3fc83ade0084d92c78b"
+      },
+      {
+        "filename": "11-17-18_20.39 575_C20DisCh_10degC_LGHG2.mat",
+        "local": "10degC/C20DisCh.mat",
+        "temp_c": 10,
+        "test": "C20DisCh",
+        "size": 70753,
+        "sha256": "f1292ba8d73812b37b5e467aaaf5b9cd91e750516062ccca992118aa51c7b675"
+      },
+      {
+        "filename": "11-16-18_20.44 575_HPPC_10degC_LGHG2.mat",
+        "local": "10degC/HPPC.mat",
+        "temp_c": 10,
+        "test": "HPPC",
+        "size": 704545,
+        "sha256": "25fac068eb5176a1c15220dbfeb1b6f7a6f99245d3fdb240b882b09a9edcde34"
+      },
+      {
+        "filename": "11-20-18_10.41 576_HWFET_10degC_LGHG2.mat",
+        "local": "10degC/HWFET.mat",
+        "temp_c": 10,
+        "test": "HWFET",
+        "size": 1309282,
+        "sha256": "87150b6131ed21880416f1739daf9f9d95467beb81f123d3a21b192ebf0d8f24"
+      },
+      {
+        "filename": "11-25-18_20.59 582_LA92_10degC_LGHG2.mat",
+        "local": "10degC/LA92.mat",
+        "temp_c": 10,
+        "test": "LA92",
+        "size": 2298053,
+        "sha256": "74606c4ffdec3ae5d324a437cda004192ac161bace4a6f63103af2ddecdd8df8"
+      },
+      {
+        "filename": "11-13-18_23.07 567_Mixed1_10degC_LGHG2.mat",
+        "local": "10degC/Mixed1.mat",
+        "temp_c": 10,
+        "test": "Mixed1",
+        "size": 1814078,
+        "sha256": "b6fd13c5c0281e6558344d1b2666167b626357e9eab7ca068c31237ea7f8122e"
+      },
+      {
+        "filename": "11-14-18_04.32 567_Mixed2_10degC_LGHG2.mat",
+        "local": "10degC/Mixed2.mat",
+        "temp_c": 10,
+        "test": "Mixed2",
+        "size": 1947150,
+        "sha256": "fa4d5e3a9787d66b9193a0cdf44383b8d325be0e9aaa6629da8a983c422833bf"
+      },
+      {
+        "filename": "11-20-18_03.10 576_UDDS_10degC_LGHG2.mat",
+        "local": "10degC/UDDS.mat",
+        "temp_c": 10,
+        "test": "UDDS",
+        "size": 3616667,
+        "sha256": "f01c711df9063c5a7b844b8dc7d1fe908aeb0fde1d2f5f3b8a7893af697da391"
+      },
+      {
+        "filename": "11-13-18_18.38 567_US06_10degC_LGHG2.mat",
+        "local": "10degC/US06.mat",
+        "temp_c": 10,
+        "test": "US06",
+        "size": 1037092,
+        "sha256": "9f630d0109938c6f92a3bea49f35f41eca1f0e6355e27c2b3962cd682803d121"
+      },
+      {
+        "filename": "10-26-18_09.29 549_C20DisCh_25degC_LGHG2.mat",
+        "local": "25degC/C20DisCh.mat",
+        "temp_c": 25,
+        "test": "C20DisCh",
+        "size": 71421,
+        "sha256": "570746af29365dbe2aa7850a8b095bf4f131a6692a1c47dc065141dfc789260d"
+      },
+      {
+        "filename": "10-25-18_07.39 549_HPPC_25degC_LGHG2.mat",
+        "local": "25degC/HPPC.mat",
+        "temp_c": 25,
+        "test": "HPPC",
+        "size": 629646,
+        "sha256": "eb3fdfa111a9761d825ce164d8108c09be3129e039eb1fd1c95ba1f3520fcc75"
+      },
+      {
+        "filename": "10-29-18_01.36 551_HWFET_25degC_LGHG2.mat",
+        "local": "25degC/HWFET.mat",
+        "temp_c": 25,
+        "test": "HWFET",
+        "size": 37478,
+        "sha256": "28660bc4de7348ba296a855ea778a2078c2764ac78323d2525e2490f571f1f94"
+      },
+      {
+        "filename": "10-29-18_03.53 551_LA92_25degC_LGHG2.mat",
+        "local": "25degC/LA92.mat",
+        "temp_c": 25,
+        "test": "LA92",
+        "size": 2208573,
+        "sha256": "43b9803b858e44ad29e7dcfa59fb395ebb06560732fac86b5fc0c1dc5bb62dcf"
+      },
+      {
+        "filename": "10-29-18_14.41 551_Mixed1_25degC_LGHG2.mat",
+        "local": "25degC/Mixed1.mat",
+        "temp_c": 25,
+        "test": "Mixed1",
+        "size": 1675500,
+        "sha256": "8e05da70b31c3f8b10d34592cce193daae0478ccabf9112bef59c778cdc3b74d"
+      },
+      {
+        "filename": "10-29-18_20.16 551_Mixed2_25degC_LGHG2.mat",
+        "local": "25degC/Mixed2.mat",
+        "temp_c": 25,
+        "test": "Mixed2",
+        "size": 1718302,
+        "sha256": "9608ed630bf4cac74f6204dff3e6cfad04e70446f4fcf2d447f92291572d49fb"
+      },
+      {
+        "filename": "10-28-18_17.44 551_UDDS_25degC_LGHG2.mat",
+        "local": "25degC/UDDS.mat",
+        "temp_c": 25,
+        "test": "UDDS",
+        "size": 3363520,
+        "sha256": "2beafcb42b5eec07ffa465b95abce1746d90504c440113276dc07f8b8a958b77"
+      },
+      {
+        "filename": "10-29-18_10.08 551_US06_25degC_LGHG2.mat",
+        "local": "25degC/US06.mat",
+        "temp_c": 25,
+        "test": "US06",
+        "size": 938646,
+        "sha256": "87eb8d7a735e6b54c582f663c21bcc06037390feb773770b9901163878c50485"
+      },
+      {
+        "filename": "11-03-18_18.25 555_C20DisCh_40degC_LGHG2.mat",
+        "local": "40degC/C20DisCh.mat",
+        "temp_c": 40,
+        "test": "C20DisCh",
+        "size": 71002,
+        "sha256": "82c1a13b05cf9c8eb742a48c01e2dd75d19ec35525772aab54c49ef088de3d5b"
+      },
+      {
+        "filename": "11-02-18_18.30 555_HPPC_40degC_LGHG2.mat",
+        "local": "40degC/HPPC.mat",
+        "temp_c": 40,
+        "test": "HPPC",
+        "size": 682797,
+        "sha256": "3d9108971b6909db18723a55dea7831ee78bcc6f3a63bc7523fcd09d53c795e8"
+      },
+      {
+        "filename": "11-06-18_08.01 556_HWFET_40degC_LGHG2.mat",
+        "local": "40degC/HWFET.mat",
+        "temp_c": 40,
+        "test": "HWFET",
+        "size": 1325931,
+        "sha256": "274df0939f8222335872446c9e82a5f2f1e283a6cc9a617544cc4e0e1fb55b31"
+      },
+      {
+        "filename": "11-06-18_12.59 556_LA92_40degC_LGHG2.mat",
+        "local": "40degC/LA92.mat",
+        "temp_c": 40,
+        "test": "LA92",
+        "size": 2400952,
+        "sha256": "43f51b51d5f8de34f24a1c55cb93e6f5535052bc68bb9bab37a2cfc8ca7a442a"
+      },
+      {
+        "filename": "11-06-18_23.41 556_Mixed1_40degC_LGHG2.mat",
+        "local": "40degC/Mixed1.mat",
+        "temp_c": 40,
+        "test": "Mixed1",
+        "size": 1815074,
+        "sha256": "329e99a96ced01eb6ea229679131cc09ce6ac75b69925b00badacd7109d8a0ba"
+      },
+      {
+        "filename": "11-07-18_05.12 556_Mixed2_40degC_LGHG2.mat",
+        "local": "40degC/Mixed2.mat",
+        "temp_c": 40,
+        "test": "Mixed2",
+        "size": 1911098,
+        "sha256": "0f05b64bd8e80d46130d12cebb0ae0b37ed4b2a4890516e0849c1492f98c5001"
+      },
+      {
+        "filename": "11-06-18_00.10 556_UDDS_40degC_LGHG2.mat",
+        "local": "40degC/UDDS.mat",
+        "temp_c": 40,
+        "test": "UDDS",
+        "size": 3749704,
+        "sha256": "a38de6d1db2976f96b3b276da91655e5a2dfd71c10f26c78ca370f0f0629bc64"
+      },
+      {
+        "filename": "11-06-18_19.09 556_US06_40degC_LGHG2.mat",
+        "local": "40degC/US06.mat",
+        "temp_c": 40,
+        "test": "US06",
+        "size": 1037860,
+        "sha256": "7eddd1dd28ee9f208ba4ed9314d731d5b1f16cb004de707f6145c6f47aba315d"
+      }
+    ]
+  },
+  "oxford": {
+    "title": "Oxford Battery Degradation Dataset 1",
+    "url": "https://ora.ox.ac.uk/objects/uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac",
+    "licence": "ODC-ODbL 1.0",
+    "files": [
+      {
+        "local": "Oxford_Battery_Degradation_Dataset_1.mat",
+        "url": "https://ora.ox.ac.uk/objects/uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac/files/m5ac36a1e2073852e4f1f7dee647909a7",
+        "sha256": "a8f0b928f4ea77d7ba98b97194b78cc77336f2338fee8b57573d043f0cf26781"
+      },
+      {
+        "local": "Readme.txt",
+        "url": "https://ora.ox.ac.uk/objects/uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac/files/m43cc05e7c5f1245f4895d9dbd495e52f",
+        "sha256": "f04c8bdae97e98632b9daeaa7c71631990dbf5ecbf38711347fc470baefc0def"
+      }
+    ]
+  }
+}
