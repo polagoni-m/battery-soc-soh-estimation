@@ -1,0 +1,154 @@
+{
+ "parameter_set": "Chen2020 (LG M50 21700, NMC811/graphite-SiOx, 5 Ah)",
+ "data_cell": "LG HG2 18650, 3 Ah nominal (C/20 capacity at 25 degC: 2.7782 Ah)",
+ "temperature_c": 25,
+ "current_scale": 1.7997,
+ "profiles": {
+  "HPPC_window_soc50": {
+   "duration_s": 2691,
+   "soc_start": 0.46,
+   "soc_end": 0.436,
+   "i_max_a": 18.0,
+   "SPM_solved_fraction": 1.0,
+   "SPM_rmse_mv": 31.5,
+   "SPM_rmse_mv_soc_gt10": 31.5,
+   "SPM_dynamic_rmse_mv": 15.7,
+   "SPM_max_conc_overpotential_mv": 0.0,
+   "SPM_min_neg_surface_stoich": 0.4228,
+   "SPM_max_surface_minus_avg_neg_stoich": 0.008,
+   "SPMe_solved_fraction": 1.0,
+   "SPMe_rmse_mv": 30.1,
+   "SPMe_rmse_mv_soc_gt10": 30.1,
+   "SPMe_dynamic_rmse_mv": 14.3,
+   "SPMe_max_conc_overpotential_mv": 9.6,
+   "SPMe_min_neg_surface_stoich": 0.4228,
+   "SPMe_max_surface_minus_avg_neg_stoich": 0.008,
+   "SPMe_cal_solved_fraction": 1.0,
+   "SPMe_cal_rmse_mv": 30.5,
+   "SPMe_cal_rmse_mv_soc_gt10": 30.5,
+   "SPMe_cal_dynamic_rmse_mv": 14.0,
+   "SPMe_cal_max_conc_overpotential_mv": 0.3,
+   "SPMe_cal_min_neg_surface_stoich": 0.4191,
+   "SPMe_cal_max_surface_minus_avg_neg_stoich": 0.0117,
+   "ECM2RC_rmse_mv": 2.6,
+   "ECM2RC_rmse_mv_soc_gt10": 2.6,
+   "ECM2RC_dynamic_rmse_mv": 2.6,
+   "dynamic_rmse_mv_by_soc_band": {
+    "0.3-1.0": {
+     "ECM2RC": 2.6,
+     "SPMe_cal": 14.0
+    }
+   },
+   "ECM2RC_dynamic_rmse_mv_when_spme_cal_gap_lt_0p02": 2.6,
+   "samples_gap_lt_0p02": 2691
+  },
+  "UDDS": {
+   "duration_s": 15966,
+   "soc_start": 1.0,
+   "soc_end": 0.067,
+   "i_max_a": 9.15,
+   "SPM_solved_fraction": 1.0,
+   "SPM_rmse_mv": 38.8,
+   "SPM_rmse_mv_soc_gt10": 35.9,
+   "SPM_dynamic_rmse_mv": 29.6,
+   "SPM_max_conc_overpotential_mv": 0.0,
+   "SPM_min_neg_surface_stoich": 0.0911,
+   "SPM_max_surface_minus_avg_neg_stoich": 0.0222,
+   "SPMe_solved_fraction": 1.0,
+   "SPMe_rmse_mv": 46.9,
+   "SPMe_rmse_mv_soc_gt10": 45.2,
+   "SPMe_dynamic_rmse_mv": 46.3,
+   "SPMe_max_conc_overpotential_mv": 40.1,
+   "SPMe_min_neg_surface_stoich": 0.0911,
+   "SPMe_max_surface_minus_avg_neg_stoich": 0.0222,
+   "SPMe_cal_solved_fraction": 1.0,
+   "SPMe_cal_rmse_mv": 45.0,
+   "SPMe_cal_rmse_mv_soc_gt10": 42.8,
+   "SPMe_cal_dynamic_rmse_mv": 30.5,
+   "SPMe_cal_max_conc_overpotential_mv": 1.0,
+   "SPMe_cal_min_neg_surface_stoich": 0.0771,
+   "SPMe_cal_max_surface_minus_avg_neg_stoich": 0.0356,
+   "ECM2RC_rmse_mv": 11.8,
+   "ECM2RC_rmse_mv_soc_gt10": 10.7,
+   "ECM2RC_dynamic_rmse_mv": 11.8,
+   "dynamic_rmse_mv_by_soc_band": {
+    "0.0-0.1": {
+     "ECM2RC": 25.7,
+     "SPMe_cal": 46.4
+    },
+    "0.1-0.3": {
+     "ECM2RC": 17.8,
+     "SPMe_cal": 35.1
+    },
+    "0.3-1.0": {
+     "ECM2RC": 7.8,
+     "SPMe_cal": 27.8
+    }
+   },
+   "ECM2RC_dynamic_rmse_mv_when_spme_cal_gap_lt_0p02": 11.4,
+   "samples_gap_lt_0p02": 15056,
+   "ECM2RC_dynamic_rmse_mv_when_spme_cal_gap_ge_0p02": 17.5,
+   "samples_gap_ge_0p02": 910
+  },
+  "US06": {
+   "duration_s": 4016,
+   "soc_start": 1.0,
+   "soc_end": 0.067,
+   "i_max_a": 17.43,
+   "SPM_solved_fraction": 1.0,
+   "SPM_rmse_mv": 40.5,
+   "SPM_rmse_mv_soc_gt10": 40.1,
+   "SPM_dynamic_rmse_mv": 44.8,
+   "SPM_max_conc_overpotential_mv": 0.0,
+   "SPM_min_neg_surface_stoich": 0.0757,
+   "SPM_max_surface_minus_avg_neg_stoich": 0.0492,
+   "SPMe_solved_fraction": 0.8287,
+   "SPMe_rmse_mv": 102.0,
+   "SPMe_rmse_mv_soc_gt10": 102.0,
+   "SPMe_dynamic_rmse_mv": 117.7,
+   "SPMe_max_conc_overpotential_mv": 340.3,
+   "SPMe_min_neg_surface_stoich": 0.099,
+   "SPMe_max_surface_minus_avg_neg_stoich": 0.0487,
+   "SPMe_cal_solved_fraction": 1.0,
+   "SPMe_cal_rmse_mv": 58.1,
+   "SPMe_cal_rmse_mv_soc_gt10": 58.1,
+   "SPMe_cal_dynamic_rmse_mv": 46.9,
+   "SPMe_cal_max_conc_overpotential_mv": 1.8,
+   "SPMe_cal_min_neg_surface_stoich": 0.0473,
+   "SPMe_cal_max_surface_minus_avg_neg_stoich": 0.0823,
+   "ECM2RC_rmse_mv": 22.9,
+   "ECM2RC_rmse_mv_soc_gt10": 14.0,
+   "ECM2RC_dynamic_rmse_mv": 22.9,
+   "dynamic_rmse_mv_by_soc_band": {
+    "0.0-0.1": {
+     "ECM2RC": 46.3,
+     "SPMe_cal": 50.8
+    },
+    "0.1-0.3": {
+     "ECM2RC": 16.7,
+     "SPMe_cal": 51.3
+    },
+    "0.3-1.0": {
+     "ECM2RC": 13.2,
+     "SPMe_cal": 44.8
+    }
+   },
+   "ECM2RC_dynamic_rmse_mv_when_spme_cal_gap_lt_0p02": 28.4,
+   "samples_gap_lt_0p02": 1514,
+   "ECM2RC_dynamic_rmse_mv_when_spme_cal_gap_ge_0p02": 18.7,
+   "samples_gap_ge_0p02": 2502
+  }
+ },
+ "spme_calibration": {
+  "train_cycle": "Mixed1 25 degC (5 s samples)",
+  "rmse_mv_start": 75.8,
+  "rmse_mv_end": 34.2,
+  "n_solves": 66,
+  "params": {
+   "contact_resistance_ohm": 1.0000011457225653e-05,
+   "neg_particle_diffusivity_scale": 0.5176734689464023,
+   "pos_particle_diffusivity_scale": 4.204042856467228,
+   "electrolyte_transport_scale": 99.99410266184809
+  }
+ }
+}
