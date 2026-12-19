@@ -1,0 +1,56 @@
+{
+  "matlab_release": "2026b",
+  "products_used": [
+    {
+      "name": "MATLAB",
+      "version": "26.2"
+    },
+    {
+      "name": "Simulink",
+      "version": "26.2"
+    }
+  ],
+  "licence_check": {
+    "MATLAB": 1,
+    "Simulink": 1
+  },
+  "model": "matlab/batt_ekf_sim.slx (MATLAB Function blocks, fixed-step discrete 1 s)",
+  "cases": [
+    {
+      "case": "us06_25C_snippet",
+      "steps": 1200,
+      "max_abs_diff_soc": 0,
+      "max_abs_diff_x": 9.71445146547012E-17,
+      "max_abs_diff_ecm_v": 1.7763568394002505E-15,
+      "ecm_rmse_vs_measured_mv": 12.800148842569381,
+      "sim_wall_s": 9.39
+    },
+    {
+      "case": "us06_25C_snippet_init_err",
+      "steps": 1200,
+      "max_abs_diff_soc": 1.1102230246251565E-16,
+      "max_abs_diff_x": 1.1102230246251565E-16,
+      "max_abs_diff_ecm_v": 1.7763568394002505E-15,
+      "ecm_rmse_vs_measured_mv": 12.800148842569381,
+      "sim_wall_s": 1.69
+    },
+    {
+      "case": "UDDS_25C",
+      "steps": 15966,
+      "max_abs_diff_soc": 6.9388939039072284E-18,
+      "max_abs_diff_x": 6.2450045135165055E-17,
+      "max_abs_diff_ecm_v": 1.8207657603852567E-14,
+      "ecm_rmse_vs_measured_mv": 11.81555051209825,
+      "sim_wall_s": 1.34
+    },
+    {
+      "case": "US06_25C",
+      "steps": 4016,
+      "max_abs_diff_soc": 1.1102230246251565E-16,
+      "max_abs_diff_x": 3.3306690738754696E-16,
+      "max_abs_diff_ecm_v": 4.8849813083506888E-15,
+      "ecm_rmse_vs_measured_mv": 22.856854152245894,
+      "sim_wall_s": 1.02
+    }
+  ]
+}
