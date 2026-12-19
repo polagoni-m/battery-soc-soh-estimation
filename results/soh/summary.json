@@ -1,6 +1,18 @@
 {
  "n_cells": 8,
  "n_checkpoints": 519,
+ "anomalous_checkpoints": [
+  [
+   2,
+   7400,
+   501.4
+  ],
+  [
+   5,
+   5000,
+   456.1
+  ]
+ ],
  "capacity_range_mah": [
   456.1,
   739.1
@@ -12,6 +24,8 @@
    "max_abs_mah": 86.27,
    "mae_soh_pct": 0.42,
    "max_abs_soh_pct": 11.73,
+   "max_abs_mah_excl_anomalous": 27.0,
+   "max_abs_soh_pct_excl_anomalous": 3.67,
    "rmse_mah_per_cell": {
     "1": 4.63,
     "2": 9.92,
@@ -29,6 +43,8 @@
    "max_abs_mah": 66.17,
    "mae_soh_pct": 1.1,
    "max_abs_soh_pct": 9.0,
+   "max_abs_mah_excl_anomalous": 25.72,
+   "max_abs_soh_pct_excl_anomalous": 3.5,
    "rmse_mah_per_cell": {
     "1": 9.17,
     "2": 13.46,
@@ -46,6 +62,8 @@
    "max_abs_mah": 149.93,
    "mae_soh_pct": 3.17,
    "max_abs_soh_pct": 20.39,
+   "max_abs_mah_excl_anomalous": 58.71,
+   "max_abs_soh_pct_excl_anomalous": 7.99,
    "rmse_mah_per_cell": {
     "1": 23.25,
     "2": 27.54,
@@ -63,6 +81,8 @@
    "max_abs_mah": 283.87,
    "mae_soh_pct": 14.01,
    "max_abs_soh_pct": 38.6,
+   "max_abs_mah_excl_anomalous": 195.09,
+   "max_abs_soh_pct_excl_anomalous": 26.55,
    "rmse_mah_per_cell": {
     "1": 122.16,
     "2": 128.77,

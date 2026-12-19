@@ -94,6 +94,15 @@ def main():
                 rls.update(ds, dq)
             pred_rls[j] = rls.theta
 
+    # checkpoints where the 1C capacity drops abruptly between neighbours (>= 25 mAh below both
+    # neighbours, e.g. cell 5 at its last checkpoint); reported separately, never removed
+    anomalous = np.zeros(len(y), bool)
+    for c in cells:
+        idx = np.flatnonzero(cell == c)
+        for a, j in enumerate(idx):
+            nb = [y[idx[b]] for b in (a - 1, a + 1) if 0 <= b < len(idx)]
+            anomalous[j] = all(y[j] < v - 25.0 for v in nb)
+
     def err_stats(pred):
         e = pred - y
         cap0 = np.array([y[(cell == c) & (cyc == 0)][0] for c in cell])
@@ -102,9 +111,12 @@ def main():
         return {"mae_mah": round(float(np.mean(np.abs(e))), 2), "rmse_mah": round(float(np.sqrt(np.mean(e ** 2))), 2),
                 "max_abs_mah": round(float(np.max(np.abs(e))), 2),
                 "mae_soh_pct": round(float(np.mean(np.abs(es))), 2), "max_abs_soh_pct": round(float(np.max(np.abs(es))), 2),
+                "max_abs_mah_excl_anomalous": round(float(np.max(np.abs(e[~anomalous]))), 2),
+                "max_abs_soh_pct_excl_anomalous": round(float(np.max(np.abs(es[~anomalous]))), 2),
                 "rmse_mah_per_cell": per_cell}
 
     summary = {"n_cells": len(cells), "n_checkpoints": int(len(y)),
+               "anomalous_checkpoints": [[int(cell[j]), int(cyc[j]), round(float(y[j]), 1)] for j in np.flatnonzero(anomalous)],
                "capacity_range_mah": [round(float(y.min()), 1), round(float(y.max()), 1)],
                "soh_estimation": {"ridge_4_features": err_stats(pred_all),
                                   "linear_partial_charge_only": err_stats(pred_1f),
