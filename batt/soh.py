@@ -47,7 +47,7 @@ def features(v, q, window=(3.60, 3.95)):
     qg = q_of_v(v, q)
     lo, hi = np.interp(window, V_GRID, qg)
     dq = ica(v, q)
-    m = (V_GRID > 3.55) & (V_GRID < 3.75)
+    m = (V_GRID > 3.60) & (V_GRID < 3.95)
     j = np.flatnonzero(m)[np.argmax(dq[m])]
     m2 = (V_GRID >= 3.8) & (V_GRID <= 4.0)
     area = float(np.sum(dq[m2]) * (V_GRID[1] - V_GRID[0]))
