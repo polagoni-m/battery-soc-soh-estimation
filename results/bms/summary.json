@@ -1,0 +1,91 @@
+{
+ "startup_drive": {
+  "precharge_s": 1.4,
+  "faults": 0,
+  "final_state": "RUN",
+  "min_lim_dis_a_in_run": 20.0
+ },
+ "precharge_fail": {
+  "fault_after_enable_s": 3.0,
+  "faults": [
+   "PRECHARGE_TIMEOUT"
+  ]
+ },
+ "overcharge": {
+  "first_cell_above_ov_s": 2.2,
+  "ov_fault_s": 2.6,
+  "detect_latency_s": 0.4,
+  "charge_limit_at_cross_a": 0.0,
+  "max_cell_v": 4.2516,
+  "final_state": "FAULT"
+ },
+ "overcurrent": {
+  "short_spike_0p2s_tripped": false,
+  "long_spike_fault_after_onset_s": 0.2,
+  "state_after_reset": "STANDBY",
+  "faults_after_reset": 0
+ },
+ "overtemp": {
+  "derating_starts_s": 466.0,
+  "first_cell_above_ot_s": 778.5,
+  "ot_fault_s": 779.4,
+  "detect_latency_s": 0.9
+ },
+ "b2b_vector_rows": 18210,
+ "balancing": {
+  "balancing_on": {
+   "soc_spread_after_each_charge_and_rest_pct": [
+    2.68,
+    1.1,
+    1.38
+   ],
+   "discharge_ah_per_cycle": [
+    2.4059,
+    2.5323,
+    2.5248
+   ],
+   "faults": 0
+  },
+  "balancing_off": {
+   "soc_spread_after_each_charge_and_rest_pct": [
+    6.78,
+    6.77,
+    6.77
+   ],
+   "discharge_ah_per_cycle": [
+    2.3283,
+    2.3366,
+    2.3365
+   ],
+   "faults": 0
+  },
+  "cells": {
+   "q_ah": [
+    2.7589,
+    2.7741,
+    2.8306,
+    2.8069,
+    2.7646,
+    2.7628
+   ],
+   "r_scale": [
+    0.9875,
+    1.0762,
+    0.9786,
+    0.9848,
+    1.0176,
+    0.994
+   ],
+   "soc0": [
+    0.5077,
+    0.5774,
+    0.5172,
+    0.5537,
+    0.524,
+    0.5699
+   ],
+   "soc_spread_initial_pct": 6.97,
+   "r_bleed_ohm": 33.0
+  }
+ }
+}
