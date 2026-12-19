@@ -1,0 +1,220 @@
+{
+ "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "cflags": "-std=c99 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+ "ekf": {
+  "cases": [
+   {
+    "case": "us06_25C_snippet",
+    "steps": 1200,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_v1_v": 6.938893903907228e-18,
+    "max_abs_diff_v2_v": 9.71445146547012e-17,
+    "c_ns_per_step": 112.2,
+    "python_us_per_step": 28.3
+   },
+   {
+    "case": "us06_25C_snippet_init_err",
+    "steps": 1200,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 1.3877787807814457e-17,
+    "max_abs_diff_v2_v": 1.1102230246251565e-16,
+    "c_ns_per_step": 75.5,
+    "python_us_per_step": 29.6
+   },
+   {
+    "case": "UDDS_0C",
+    "steps": 14044,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 9.71445146547012e-17,
+    "max_abs_diff_v2_v": 1.3357370765021415e-16,
+    "c_ns_per_step": 94.5,
+    "python_us_per_step": 35.0
+   },
+   {
+    "case": "UDDS_0C_init_err",
+    "steps": 14044,
+    "max_abs_diff_soc": 1.6653345369377348e-16,
+    "max_abs_diff_v1_v": 2.914335439641036e-16,
+    "max_abs_diff_v2_v": 3.0531133177191805e-16,
+    "c_ns_per_step": 80.4,
+    "python_us_per_step": 33.4
+   },
+   {
+    "case": "HWFET_0C",
+    "steps": 4968,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 5.551115123125783e-17,
+    "max_abs_diff_v2_v": 1.1102230246251565e-16,
+    "c_ns_per_step": 89.6,
+    "python_us_per_step": 39.0
+   },
+   {
+    "case": "LA92_0C",
+    "steps": 8167,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 8.326672684688674e-17,
+    "max_abs_diff_v2_v": 2.0816681711721685e-16,
+    "c_ns_per_step": 79.2,
+    "python_us_per_step": 28.5
+   },
+   {
+    "case": "US06_0C",
+    "steps": 3381,
+    "max_abs_diff_soc": 2.220446049250313e-16,
+    "max_abs_diff_v1_v": 3.122502256758253e-17,
+    "max_abs_diff_v2_v": 3.400058012914542e-16,
+    "c_ns_per_step": 109.6,
+    "python_us_per_step": 36.9
+   },
+   {
+    "case": "UDDS_10C",
+    "steps": 14892,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 2.7755575615628914e-17,
+    "max_abs_diff_v2_v": 9.71445146547012e-17,
+    "c_ns_per_step": 74.1,
+    "python_us_per_step": 41.9
+   },
+   {
+    "case": "UDDS_10C_init_err",
+    "steps": 14892,
+    "max_abs_diff_soc": 7.771561172376096e-16,
+    "max_abs_diff_v1_v": 6.938893903907228e-17,
+    "max_abs_diff_v2_v": 5.065392549852277e-16,
+    "c_ns_per_step": 76.5,
+    "python_us_per_step": 43.4
+   },
+   {
+    "case": "HWFET_10C",
+    "steps": 5288,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 6.245004513516506e-17,
+    "max_abs_diff_v2_v": 1.947227101783966e-16,
+    "c_ns_per_step": 86.0,
+    "python_us_per_step": 30.9
+   },
+   {
+    "case": "LA92_10C",
+    "steps": 9083,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 4.163336342344337e-17,
+    "max_abs_diff_v2_v": 2.3592239273284576e-16,
+    "c_ns_per_step": 87.1,
+    "python_us_per_step": 31.8
+   },
+   {
+    "case": "US06_10C",
+    "steps": 3872,
+    "max_abs_diff_soc": 1.3877787807814457e-16,
+    "max_abs_diff_v1_v": 2.220446049250313e-16,
+    "max_abs_diff_v2_v": 4.0939474033052647e-16,
+    "c_ns_per_step": 85.4,
+    "python_us_per_step": 70.3
+   },
+   {
+    "case": "UDDS_25C",
+    "steps": 15966,
+    "max_abs_diff_soc": 8.326672684688674e-17,
+    "max_abs_diff_v1_v": 5.551115123125783e-17,
+    "max_abs_diff_v2_v": 1.5959455978986625e-16,
+    "c_ns_per_step": 79.5,
+    "python_us_per_step": 35.5
+   },
+   {
+    "case": "UDDS_25C_init_err",
+    "steps": 15966,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 2.7755575615628914e-17,
+    "max_abs_diff_v2_v": 1.1275702593849246e-16,
+    "c_ns_per_step": 71.3,
+    "python_us_per_step": 29.8
+   },
+   {
+    "case": "LA92_25C",
+    "steps": 10084,
+    "max_abs_diff_soc": 1.3877787807814457e-17,
+    "max_abs_diff_v1_v": 2.7755575615628914e-17,
+    "max_abs_diff_v2_v": 6.938893903907228e-17,
+    "c_ns_per_step": 82.7,
+    "python_us_per_step": 30.7
+   },
+   {
+    "case": "US06_25C",
+    "steps": 4016,
+    "max_abs_diff_soc": 2.220446049250313e-16,
+    "max_abs_diff_v1_v": 4.163336342344337e-17,
+    "max_abs_diff_v2_v": 2.498001805406602e-16,
+    "c_ns_per_step": 83.5,
+    "python_us_per_step": 28.5
+   },
+   {
+    "case": "UDDS_40C",
+    "steps": 15897,
+    "max_abs_diff_soc": 6.938893903907228e-18,
+    "max_abs_diff_v1_v": 6.938893903907228e-18,
+    "max_abs_diff_v2_v": 5.551115123125783e-17,
+    "c_ns_per_step": 87.1,
+    "python_us_per_step": 33.4
+   },
+   {
+    "case": "UDDS_40C_init_err",
+    "steps": 15897,
+    "max_abs_diff_soc": 4.163336342344337e-17,
+    "max_abs_diff_v1_v": 1.3877787807814457e-17,
+    "max_abs_diff_v2_v": 1.1796119636642288e-16,
+    "c_ns_per_step": 75.9,
+    "python_us_per_step": 31.7
+   },
+   {
+    "case": "HWFET_40C",
+    "steps": 5591,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_v1_v": 6.938893903907228e-18,
+    "max_abs_diff_v2_v": 8.326672684688674e-17,
+    "c_ns_per_step": 70.1,
+    "python_us_per_step": 33.7
+   },
+   {
+    "case": "LA92_40C",
+    "steps": 9875,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_v1_v": 1.0408340855860843e-17,
+    "max_abs_diff_v2_v": 6.938893903907228e-17,
+    "c_ns_per_step": 77.1,
+    "python_us_per_step": 32.5
+   },
+   {
+    "case": "US06_40C",
+    "steps": 3996,
+    "max_abs_diff_soc": 1.3877787807814457e-17,
+    "max_abs_diff_v1_v": 1.3877787807814457e-17,
+    "max_abs_diff_v2_v": 9.71445146547012e-17,
+    "c_ns_per_step": 83.9,
+    "python_us_per_step": 32.3
+   }
+  ],
+  "total_steps": 192319,
+  "max_abs_diff_soc": 7.771561172376096e-16,
+  "max_abs_diff_rc_v": 5.065392549852277e-16,
+  "c_ns_per_step_median": 82.7,
+  "python_us_per_step_median": 32.5
+ },
+ "bms": {
+  "rows": 18210,
+  "c_rows": 18210,
+  "mismatches": {
+   "state": 0,
+   "faults": 0,
+   "contactors": 0,
+   "balance": 0
+  },
+  "max_abs_diff_current_limit_a": 0.0,
+  "scenarios": [
+   "overcharge",
+   "overcurrent_reset",
+   "overtemp",
+   "precharge_fail",
+   "startup_drive"
+  ]
+ }
+}

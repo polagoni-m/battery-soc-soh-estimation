@@ -1,0 +1,49 @@
+{
+ "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "cflags": "-std=c99 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off",
+ "ekf": {
+  "cases": [
+   {
+    "case": "us06_25C_snippet",
+    "steps": 1200,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_v1_v": 6.938893903907228e-18,
+    "max_abs_diff_v2_v": 9.71445146547012e-17,
+    "c_ns_per_step": 120.6,
+    "python_us_per_step": 29.1
+   },
+   {
+    "case": "us06_25C_snippet_init_err",
+    "steps": 1200,
+    "max_abs_diff_soc": 1.1102230246251565e-16,
+    "max_abs_diff_v1_v": 1.3877787807814457e-17,
+    "max_abs_diff_v2_v": 1.1102230246251565e-16,
+    "c_ns_per_step": 104.0,
+    "python_us_per_step": 62.5
+   }
+  ],
+  "total_steps": 2400,
+  "max_abs_diff_soc": 1.1102230246251565e-16,
+  "max_abs_diff_rc_v": 1.1102230246251565e-16,
+  "c_ns_per_step_median": 112.3,
+  "python_us_per_step_median": 45.8
+ },
+ "bms": {
+  "rows": 18210,
+  "c_rows": 18210,
+  "mismatches": {
+   "state": 0,
+   "faults": 0,
+   "contactors": 0,
+   "balance": 0
+  },
+  "max_abs_diff_current_limit_a": 0.0,
+  "scenarios": [
+   "overcharge",
+   "overcurrent_reset",
+   "overtemp",
+   "precharge_fail",
+   "startup_drive"
+  ]
+ }
+}
