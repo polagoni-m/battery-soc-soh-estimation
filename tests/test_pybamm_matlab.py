@@ -21,6 +21,19 @@ def test_simulink_matches_python():
     assert cases["UDDS_25C"]["steps"] == 15966
 
 
+def test_simulink_model_file_metadata_has_fixed_author():
+    """The .slx is a zip; its core properties must not carry a local OS account name."""
+    import re
+    import zipfile
+    with zipfile.ZipFile(ROOT / "matlab/batt_ekf_sim.slx") as z:
+        core = z.read("metadata/coreProperties.xml").decode()
+    assert re.findall(r"<dc:creator>(.*?)</dc:creator>", core) == ["polagoni-m"]
+    assert re.findall(r"<cp:lastModifiedBy>(.*?)</cp:lastModifiedBy>", core) == ["polagoni-m"]
+    # the build script pins the same author, so a rebuilt model stays clean
+    assert "'Creator', 'polagoni-m', 'ModifiedByFormat', 'polagoni-m'" in \
+        (ROOT / "matlab/build_model.m").read_text()
+
+
 def test_pybamm_summary_and_comparison():
     s = json.loads((ROOT / "results/pybamm/summary.json").read_text())
     assert "Chen2020" in s["parameter_set"]
