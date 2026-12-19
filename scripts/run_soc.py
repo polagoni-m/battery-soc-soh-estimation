@@ -1,4 +1,4 @@
-"""SOC estimation benchmark on the held-out LG HG2 drive cycles (1 Hz).
+"""SOC estimation comparison on the held-out LG HG2 drive cycles (1 Hz).
 
 Filters: Coulomb counting (CC), EKF (1RC and 2RC), UKF (2RC), EKF-2RC augmented with a
 current-sensor bias state ("EKF+bias").
