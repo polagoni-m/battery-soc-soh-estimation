@@ -50,6 +50,8 @@ add_line(mdl, 'inputs/1', 'ECM_plant/1');
 add_line(mdl, 'EKF/1', 'soc_log/1');
 add_line(mdl, 'EKF/2', 'x_log/1');
 add_line(mdl, 'ECM_plant/1', 'v_log/1');
+% fixed file metadata, so the saved .slx does not record the OS account name of whoever built it
+set_param(mdl, 'Creator', 'polagoni-m', 'ModifiedByFormat', 'polagoni-m');
 save_system(mdl, fullfile(mdl_dir, [mdl '.slx']));
 close_system(mdl, 0);
 end
