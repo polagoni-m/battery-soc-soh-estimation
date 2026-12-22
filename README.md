@@ -313,6 +313,10 @@ What the comparison says:
 - Parameterise the SPMe for the HG2 from its own OCV and pulse data, then use it as a "virtual
   truth" for the filters at temperatures the dataset does not cover.
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): pipeline, model and filter equations, design choices, and which script writes each result file.
+
 ## Licence
 
 Code: MIT (see `LICENSE`). Data derivatives: CC BY 4.0 (`data/derived/`) and ODbL 1.0
