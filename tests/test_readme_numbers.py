@@ -121,3 +121,24 @@ def test_pybamm_ratio_claim():
     assert "1.8-12x" in README
     assert f"{PB['current_scale']}" in README
 
+
+
+def test_soc_runtime_and_convergence_numbers():
+    n = SOC["by_scenario"]["nominal"]
+    assert f"EKF {n['EKF-2RC']['us_per_step_median']} us, UKF {n['UKF-2RC']['us_per_step_median']} us" in README
+    ie = SOC["by_scenario"]["init_err"]
+    assert f"median {int(ie['EKF-2RC']['t_conv_s_median'])} s" in README
+    assert f"median {int(ie['EKF+bias-2RC']['t_conv_s_median'])} s" in README
+    assert f"({1e3 * SOC['sigma_v_used']:.1f} mV)" in README
+
+
+def test_soc_worst_run_claim():
+    """Worst run by RMSE is at 0 degC for every model-based filter in the nominal, sensor and
+    capacity scenarios, except UKF nominal (10 degC US06)."""
+    rows = list(csv.DictReader(open(ROOT / "results/soc/metrics.csv", encoding="utf-8")))
+    for scen in ("nominal", "sensor", "capacity"):
+        for f in ("EKF-1RC", "EKF-2RC", "UKF-2RC", "EKF+bias-2RC"):
+            w = max((r for r in rows if r["scenario"] == scen and r["filter"] == f), key=lambda r: float(r["rmse"]))
+            want = ("10", "US06") if (scen, f) == ("nominal", "UKF-2RC") else ("0", w["cycle"])
+            assert (w["temp_c"], w["cycle"]) == want, (scen, f)
+    assert "one exception: UKF nominal, worst at 10 °C US06" in README

@@ -152,9 +152,9 @@ Where each fails, from the per-cycle table:
   but it converges slowly from a large initial error (median 533 s), because SOC and bias are only
   weakly separable over a short window.
 - 2RC filters are not more accurate than 1RC ones in SOC, although the 2RC model is more accurate
-  in voltage. The worst single run of every model-based filter in the nominal, sensor and capacity
-  scenarios is a 0 °C cycle (one exception: UKF nominal, worst at 10 °C US06), matching where the
-  model error is largest.
+  in voltage. The worst single run (highest SOC RMSE) of every model-based filter in the nominal,
+  sensor and capacity scenarios is a 0 °C cycle (one exception: UKF nominal, worst at 10 °C US06),
+  matching where the model error is largest.
 
 ![SOC traces](results/soc/soc_udds_25C.png)
 
