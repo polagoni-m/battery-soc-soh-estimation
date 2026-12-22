@@ -4,7 +4,7 @@ Raw data is never committed. Files are written under $BATT_DATA (default ~/data/
 
 1. LG 18650HG2 Li-ion Battery Data (P. Kollmeyer, C. Vidal, M. Naguib, M. Skells;
    McMaster University), Mendeley Data, doi:10.17632/cp3473x7xv.3, licence CC BY 4.0.
-   Only the files listed in data/manifest.json are fetched (about 45 MB of the 818 MB set).
+   Only the files listed in data/manifest.json are fetched (about 48 MB of the 818 MB set).
 2. Oxford Battery Degradation Dataset 1 (C. Birkl, University of Oxford), ORA,
    licence ODC Open Database License (ODbL) 1.0.
 
