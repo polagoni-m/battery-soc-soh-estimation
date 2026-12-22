@@ -137,8 +137,10 @@ Mean SOC RMSE over the 15 cycles, in % SOC:
 
 Worst single cycle (max |error|) and convergence are in `results/soc/summary.json`; e.g. with a
 30 % initial error the EKF-2RC entered and stayed within ±2 % after a median 102 s. Python
-runtime per step (median, nominal scenario): EKF 35.6 us, UKF 106.2 us; the C EKF takes 91.4 ns per step on the
-host PC (x86-64, gcc -O2; not a microcontroller figure).
+runtime per step (median, nominal scenario): EKF 35.6 us, UKF 106.2 us; the C EKF takes 91.4 ns
+per step. All three timings are from the run that wrote the committed results, on the host PC
+(x86-64, gcc -O2 for C; not a microcontroller figure); they change with machine and load, unlike
+the accuracy numbers, which a rerun reproduces exactly.
 
 Where each fails, from the per-cycle table:
 - **Coulomb counting** is the reference itself when the current is clean (0.03 %, the half-sample
