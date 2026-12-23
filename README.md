@@ -2,16 +2,17 @@
 
 [![ci](https://github.com/polagoni-m/battery-soc-soh-estimation/actions/workflows/ci.yml/badge.svg)](https://github.com/polagoni-m/battery-soc-soh-estimation/actions/workflows/ci.yml)
 
-Li-ion cell modelling, SOC and SOH estimation, and BMS logic, built and evaluated **offline on
-public lab data**: 1RC/2RC equivalent-circuit models identified on LG 18650HG2 HPPC tests and
+Li-ion cell modelling, SOC and SOH estimation, and BMS logic, built and evaluated offline on
+public lab data: 1RC/2RC equivalent-circuit models identified on LG 18650HG2 HPPC tests and
 validated on held-out drive cycles at 0-40 °C; Coulomb counting, EKF, UKF and a bias-augmented
 EKF under sensor faults; capacity-fade estimation and end-of-life prediction on the Oxford
 degradation data with a leave-one-cell-out split; a BMS state machine on a simulated 6-series
 pack; a portable C99 port of the EKF and BMS checked back-to-back against Python; a Simulink
 model checked against Python; and a PyBaMM single-particle-model comparison.
 
-Everything here is analysis of other people's published measurements plus simulation. No cells
-were tested for this project and nothing runs on a BMS board.
+Headline results: **19.22 mV** mean voltage RMSE on 15 held-out drive cycles at 0-40 °C (2RC refined);
+**0.83 %** SOC RMSE for the bias-augmented EKF under a +100 mA sensor bias (Coulomb counting 5.16 %);
+**0.42 %** SOH MAE leave-one-cell-out; the C99 EKF matches Python to 4.4e-16 in SOC.
 
 ![SOC estimate under combined faults](results/soc/soc_demo.gif)
 
@@ -187,11 +188,10 @@ Mean absolute EOL error across the 8 cells:
 | 3000 cycles | 585 cycles | 643 cycles | 1060 cycles |
 | 4000 cycles | 397 cycles | 546 cycles | 1060 cycles |
 
-The fade in this data set is close to linear after the first few hundred cycles, so the simple
+The fade in this data set is close to linear after the first few hundred cycles, so the
 linear extrapolation beats the power-law model. Relative to the remaining life the errors grow
 late in life (37.3 % at 4000 cycles for the linear method), and two cells' EOL is set by a
-sudden drop that no smooth model predicts. Eight cells under one ageing condition are not
-enough to claim anything general.
+sudden drop that no smooth model predicts.
 
 ![SOH](results/soh/soh_overview.png)
 
@@ -289,10 +289,10 @@ What the comparison says:
   C port and the model can be trusted to compute the same thing, on the host PC.
 - **Leave-one-cell-out** for every SOH model, including the population prior for EOL.
 
-## Limitations
+## Scope and limitations
 
-- Offline analysis of published lab data and simulation only. No cell, pack, BMS board or vehicle
-  was involved; the C code was compiled and run on a PC, not on a microcontroller.
+- Offline analysis of other people's published lab data, plus simulation. No cell, pack, BMS board
+  or vehicle was tested for this project; the C code was compiled and run on a PC, not on a microcontroller.
 - One HG2 cell per temperature; parameters are not checked against cell-to-cell variation or ageing.
 - The SOC reference is the tester's Coulomb count, so it shares any error in the capacity
   normalisation; the filters are given the same capacity unless the scenario says otherwise.
@@ -300,7 +300,7 @@ What the comparison says:
   weakest below 10 % SOC, at high C-rate and at 0 °C.
 - The ECM refinement weight (ridge penalty) was set once after a first run under-fitted the
   training cycles; there was no separate validation split for that choice.
-- SOH uses 8 cells of one chemistry ageing under one condition at 40 °C; features come from a slow
+- SOH uses 8 cells of one chemistry ageing under one condition at 40 °C, too few for general claims; features come from a slow
   pseudo-OCV charge that a vehicle would rarely see in full.
 - The BMS pack, thermal model, precharge circuit and fault injections are simulated; thresholds are
   illustrative, not from a cell datasheet; no ISO 26262 / functional-safety analysis.
