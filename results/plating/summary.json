@@ -1,20 +1,31 @@
 {
  "parameter_set": "Chen2020 (LG M50 21700, 5 Ah), isothermal 25 degC; not the HG2",
+ "usable_capacity_ah": 5.1532,
+ "nominal_capacity_ah": 5.0,
+ "margin_mv": 5.0,
+ "voltage_note": "runs ended by SOC with the upper cut-off raised to 4.6 V unless stated",
+ "soc_at_4p2V_following_curve_from_soc": {
+  "0": 0.795,
+  "0.2": 0.797,
+  "0.4": 0.802,
+  "0.6": 0.812,
+  "0.8": 0.85
+ },
  "criterion": "negative electrode potential at the separator vs Li/Li+ > 0 V",
  "soc_at_zero_anode_potential": {
   "0.2C": null,
   "0.3C": null,
   "0.4C": null,
-  "0.5C": 0.989,
-  "0.6C": 0.899,
-  "0.7C": 0.772,
-  "0.8C": 0.717,
-  "1C": 0.585,
-  "1.25C": 0.418,
-  "1.5C": 0.283,
-  "2C": 0.159,
-  "2.5C": 0.086,
-  "3C": 0.048
+  "0.5C": 0.949,
+  "0.6C": 0.851,
+  "0.7C": 0.733,
+  "0.8C": 0.685,
+  "1C": 0.546,
+  "1.25C": 0.377,
+  "1.5C": 0.26,
+  "2C": 0.145,
+  "2.5C": 0.075,
+  "3C": 0.044
  },
  "charge_rate_curve": {
   "soc": [
@@ -41,138 +52,169 @@
    1.0
   ],
   "c_rate": [
-   2.9819,
-   2.7859,
-   2.2122,
-   1.9212,
-   1.718,
-   1.5256,
-   1.3966,
-   1.3087,
-   1.2142,
-   1.1337,
-   1.059,
-   0.9884,
-   0.935,
-   0.8193,
-   0.7435,
-   0.6582,
-   0.6481,
-   0.5953,
-   0.545,
-   0.4899,
-   0.3541
+   2.9331,
+   2.6474,
+   2.067,
+   1.7884,
+   1.6028,
+   1.399,
+   1.2984,
+   1.1918,
+   1.1109,
+   1.0359,
+   0.9617,
+   0.9012,
+   0.8537,
+   0.7502,
+   0.6685,
+   0.5894,
+   0.5755,
+   0.5257,
+   0.4649,
+   0.4144,
+   0.3195
   ],
   "constant_current_estimate": [
    3.0,
-   2.9768,
-   2.4031,
-   2.0643,
-   1.8356,
-   1.6328,
-   1.4681,
-   1.3756,
-   1.2832,
-   1.2021,
-   1.1274,
-   1.0527,
-   0.9777,
-   0.902,
-   0.8262,
-   0.7403,
-   0.6779,
-   0.6384,
-   0.5984,
-   0.5433,
+   2.8988,
+   2.3184,
+   1.9763,
+   1.7595,
+   1.5427,
+   1.4143,
+   1.3077,
+   1.2159,
+   1.1417,
+   1.0675,
+   0.9936,
+   0.9219,
+   0.8503,
+   0.7686,
+   0.6853,
+   0.6432,
+   0.6011,
+   0.55,
+   0.4974,
    0.4
   ],
-  "iterations": 4
+  "iterations": 6
  },
  "min_anode_potential_mv_following_curve_from_soc": {
-  "0": 0.5,
-  "0.2": 0.1,
-  "0.4": 2.1,
-  "0.6": 0.4,
-  "0.8": 5.1
+  "10s_profile": {
+   "0": 5.4,
+   "0.2": 5.1,
+   "0.4": 7.5,
+   "0.6": 5.4,
+   "0.8": 10.9
+  },
+  "2s_profile": {
+   "0": 4.6,
+   "0.2": 5.0,
+   "0.4": 7.4,
+   "0.6": 5.4,
+   "0.8": 10.9
+  },
+  "10s_profile_mesh_x2": {
+   "0": 5.4,
+   "0.2": 5.0,
+   "0.4": 7.4,
+   "0.6": 5.3,
+   "0.8": 10.9
+  }
  },
  "mesh_and_model_check": {
   "0.7C": {
    "DFN": {
-    "crossing_soc": 0.7721
+    "crossing_soc": 0.7325
    },
    "DFN_mesh_x2": {
-    "crossing_soc": 0.7717,
+    "crossing_soc": 0.7322,
     "max_potential_change_mv": 0.08
    },
    "DFN_mesh_x3": {
-    "crossing_soc": 0.7716,
+    "crossing_soc": 0.7321,
     "max_potential_change_mv": 0.09
    },
    "SPMe": {
-    "crossing_soc": 0.7255,
-    "max_potential_change_mv": 9.59
+    "crossing_soc": 0.6892,
+    "max_potential_change_mv": 10.5
    }
   },
   "1C": {
    "DFN": {
-    "crossing_soc": 0.5853
+    "crossing_soc": 0.5455
    },
    "DFN_mesh_x2": {
-    "crossing_soc": 0.5851,
-    "max_potential_change_mv": 0.12
+    "crossing_soc": 0.5453,
+    "max_potential_change_mv": 0.13
    },
    "DFN_mesh_x3": {
-    "crossing_soc": 0.585,
-    "max_potential_change_mv": 0.14
+    "crossing_soc": 0.5453,
+    "max_potential_change_mv": 0.15
    },
    "SPMe": {
-    "crossing_soc": 0.6388,
-    "max_potential_change_mv": 18.78
+    "crossing_soc": 0.6108,
+    "max_potential_change_mv": 28.13
    }
   },
   "1.5C": {
    "DFN": {
-    "crossing_soc": 0.2827
+    "crossing_soc": 0.2598
    },
    "DFN_mesh_x2": {
-    "crossing_soc": 0.2826,
-    "max_potential_change_mv": 0.24
+    "crossing_soc": 0.2598,
+    "max_potential_change_mv": 0.26
    },
    "DFN_mesh_x3": {
-    "crossing_soc": 0.2826,
-    "max_potential_change_mv": 0.3
+    "crossing_soc": 0.2598,
+    "max_potential_change_mv": 0.33
    },
    "SPMe": {
-    "crossing_soc": 0.2603,
-    "max_potential_change_mv": 43.69
+    "crossing_soc": 0.2419,
+    "max_potential_change_mv": 44.22
    }
   }
  },
  "pulse_10s_from_rest_c_rate": {
-  "0.2": 3.23,
-  "0.4": 1.7,
-  "0.6": 1.58,
-  "0.8": 0.83
+  "0.2": 3.12,
+  "0.4": 1.66,
+  "0.6": 1.53,
+  "0.8": 0.81
  },
  "charge_0_to_80pct": {
   "following_constant_current_estimate": {
-   "min_anode_potential_mv": -23.5
+   "min_anode_potential_mv": -26.9
   },
   "following_curve": {
-   "minutes": 41.3,
-   "min_anode_potential_mv": 0.5
+   "minutes": 45.2,
+   "min_anode_potential_mv": 5.4
   },
   "constant_0.4C": {
    "minutes": 120.0,
-   "min_anode_potential_mv": 33.1
+   "min_anode_potential_mv": 30.3,
+   "with_4p2V_cutoff": {
+    "end_soc": 0.889,
+    "minutes": 133.4,
+    "min_anode_potential_mv": 23.7
+   }
   },
   "constant_1C": {
    "minutes": 48.0,
-   "min_anode_potential_mv": -33.3
+   "min_anode_potential_mv": -40.5,
+   "with_4p2V_cutoff": {
+    "end_soc": 0.68,
+    "minutes": 40.8,
+    "min_anode_potential_mv": -18.7
+   }
   },
   "constant_1.5C": {
    "minutes": 32.0,
-   "min_anode_potential_mv": -92.4
+   "min_anode_potential_mv": -110.2,
+   "with_4p2V_cutoff": {
+    "end_soc": 0.56,
+    "minutes": 22.4,
+    "min_anode_potential_mv": -52.7
+   }
   }
  }
 }
