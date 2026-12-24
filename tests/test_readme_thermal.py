@@ -1,6 +1,7 @@
 """README sections 8-12: every quoted number must match the committed results files."""
 import csv
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,13 @@ def has(*texts):
         assert t in FLAT, t
 
 
+def timing(pattern, value):
+    """A run time depends on the machine and its load, so the README is held to its order of magnitude."""
+    m = re.search(pattern, FLAT)
+    assert m, pattern
+    assert 0.1 < value / float(m.group(1)) < 10, (pattern, value)
+
+
 def test_thermal_numbers():
     h, f, i = T["held_out"], T["fit"]["one_state"], T["identifiability"]
     has(f"baseline) | {h['mean_rmse_const_c']} °C", f"**{h['mean_rmse_1state_c']} °C**", f"model | {h['mean_rmse_2state_c']} °C",
@@ -29,7 +37,13 @@ def test_thermal_numbers():
         f"Worst cycle: {h['worst_rmse_1state_c']} °C", f"error {h['peak_rise_bias_1state_c']} °C (mean absolute {h['peak_rise_mae_1state_c']} °C)",
         f"C = {f['c_j_per_k']} J/K (95 % interval ±{i['one_state']['c']['rel_ci95_pct']} %)",
         f"R = {f['r_k_per_w']} K/W (±{i['one_state']['r']['rel_ci95_pct']} %)", f"time constant {f['tau_s']} s")
-    assert round(h["mean_rmse_1state_c"] - h["mean_rmse_2state_c"], 3) == 0.005 and "gain is 0.005 °C" in FLAT
+    assert round(h["mean_rmse_1state_c"] - h["mean_rmse_2state_c"], 3) == 0.005 and "held-out gain, 0.005 °C" in FLAT
+    g = T["fit"]["two_state"]
+    has(f"training RMSE from {f['train_rmse_c']} to {g['train_rmse_c']} °C", f"training RMSE by {f['train_rmse_c'] - g['train_rmse_c']:.3f} °C")
+    b = T["bare_cell_constants"]
+    w, x = b["c_fixed_at_pack_value_r_refitted"], b["pack_c_and_r"]
+    has(f"C is {b['fitted_over_pack_c']} times and R about 1/{round(b['pack_over_fitted_r'])} of", f"({b['pack_c_j_per_k']:g} J/K, {b['pack_r_k_per_w']:g} K/W)",
+        f"R refitted ({w['r_k_per_w']} K/W) the held-out RMSE is {w['held_out_mean_rmse_c']} °C", f"values {x['held_out_mean_rmse_c']} °C")
     fam = i["two_state_equivalent_family"]
     has(f"from {min(fam['rcs'])} to {max(fam['rcs'])} K/W")
     assert fam["max_surface_difference_c"] <= 1.0e-12
@@ -88,13 +102,19 @@ def test_grid_and_margin_numbers():
         *(f"up to {g[k]['max_mv']} mV" for k in ("closed_form", "fresh_limits_on_aged_cell")))
     assert max(g["max_soc_excess_pct_at_limit"], g["max_temp_excess_mk_at_limit"], g["max_charge_rate_excess_ma_at_limit"]) <= 0
     assert "temperature" not in g["binding"]
-    hot = m["closed_loop_hotter_plant"]
+    b, r, cl, over = L["brute_force_scan"], m["heating_ratio"], m["closed_loop"], m["single_300s_limit_max_above_t_max_c"]
+    has(f"{b['agree']} of {b['n_limits']} limits agree", f"(1/{b['current_steps']} of the rating)")
     has(f"at most {m['training_max_under_prediction_c']} °C on the *training*", f"subtracts {m['margin_used_c']} °C",
-        f"shortfall is {m['held_out_max_under_prediction_c']} °C", f"{m['hotter_plant_heating_ratio_from_training']} times",
-        f"to {hot['margin_0.9C']['max_temp_c']} °C", f"trip at {hot['without_limiter']['bms_fault_time_s']} s",
-        f"up to {m['single_300s_limit_on_hotter_plant_max_above_t_max_c']} °C above 55 °C",
-        f"sets {h['binding']['temperature']} of {h['n_limits']} limits, exact to {h['max_temp_excess_mk_at_limit']:.1f} mK")
-    assert hot["margin_0C"]["max_temp_c"] == hot["margin_0.9C"]["max_temp_c"] and hot["without_limiter"]["bms_fault"] == ["OT"]
+        f"shortfall is {m['held_out_max_under_prediction_c']} °C", f"| {r['training_worst']} times the heating", f"| {r['held_out_worst']} times (worst held-out",
+        f"{r['held_out_cycles_above_training_worst']} of 15 held-out cycles exceed the training ratio of {r['training_worst']}",
+        f"sets {h['binding']['temperature']} of {h['n_limits']} limits", f"to within {h['max_temp_excess_mk_at_limit']:.1f} mK")
+    for k, x in cl.items():
+        has(f"| {x['without_limiter']['bms_fault_time_s']} s | {x['margin_0.9C']['max_temp_c']} °C | {over[k]:.1f} °C |")
+        assert x["margin_0C"] == x["margin_0.9C"] and x["margin_0.9C"]["max_temp_c"] < 55 and x["without_limiter"]["bms_fault"] == ["OT"]
+    assert all(abs(x - 54.1) < 0.005 for x in h["end_temp_c_when_temperature_binds"])
+    rows = [x for x in csv.DictReader(open(ROOT / "results/thermal/temperature_validation.csv", encoding="utf-8")) if x["split"] != "train"]
+    rise = [float(x["peak_rise_meas_c"]) for x in rows if float(x["peak_rise_meas_c"]) > r["training_worst"] * float(x["peak_rise_1state_c"])]
+    has(f"({min(rise)}-{max(rise)} °C)")
     a, b = L["closed_loop"]["without_limiter"], L["closed_loop"]["with_limiter"]
     has(f"{a['max_temp_c']} °C", f"fault at {a['bms_fault_time_s']} s after {a['net_energy_delivered_wh']} Wh", f"below {b['max_temp_c']} °C",
         f"delivers {b['net_energy_delivered_wh']} Wh")
@@ -106,21 +126,29 @@ def test_grid_and_margin_numbers():
 def test_plating_numbers():
     s, c, k = P["soc_at_zero_anode_potential"], P["charge_0_to_80pct"], P["mesh_and_model_check"]
     has(f"{100 * s['1C']:.1f} % SOC at 1C", f"{100 * s['1.5C']:.1f} % SOC at 1.5C", f"reaches {c['following_constant_current_estimate']['min_anode_potential_mv']} mV",
-        f"takes {c['following_curve']['minutes']} min", f"{c['constant_1C']['min_anode_potential_mv']} mV",
+        f"takes {c['following_curve']['minutes']} min", f"Constant 1C takes {c['constant_1C']['minutes']:g} min and reaches {c['constant_1C']['min_anode_potential_mv']} mV",
         f"up to {max(v['SPMe']['max_potential_change_mv'] for v in k.values())} mV", f"{100 * k['1C']['SPMe']['crossing_soc']:.1f} % SOC, so DFN")
-    assert s["0.4C"] is None and min(P["min_anode_potential_mv_following_curve_from_soc"].values()) > 0
-    assert max(v[n]["max_potential_change_mv"] for v in k.values() for n in ("DFN_mesh_x2", "DFN_mesh_x3")) <= 0.3
-    assert round(abs(k["1C"]["DFN"]["crossing_soc"] - k["1C"]["DFN_mesh_x3"]["crossing_soc"]), 4) == 0.0003
+    low = min(x for d in P["min_anode_potential_mv_following_curve_from_soc"].values() for x in d.values())
+    v = c["constant_1C"]["with_4p2V_cutoff"]
+    mesh = [w[n] for w in k.values() for n in ("DFN_mesh_x2", "DFN_mesh_x3")]
+    shift = max(abs(k["1C"]["DFN"]["crossing_soc"] - k["1C"][n]["crossing_soc"]) for n in ("DFN_mesh_x2", "DFN_mesh_x3"))
+    has(f"keep {P['margin_mv']:g} mV in hand", f"lowest potential is {low} mV", f"ends at {100 * v['end_soc']:.1f} % SOC with a minimum of {v['min_anode_potential_mv']} mV",
+        f"reaches 4.2 V at {100 * P['soc_at_4p2V_following_curve_from_soc']['0']:.1f} % SOC", f"the {P['usable_capacity_ah']} Ah",
+        f"at most {max(m['max_potential_change_mv'] for m in mesh)} mV and the 1C crossing by {shift:.4f} SOC")
+    assert s["0.4C"] is None and low > max(m["max_potential_change_mv"] for m in mesh)
     r = L["charge_limit_25C"]
-    assert r["binding_soc_ranges"]["soh1_10s"] == [["current_rating", 0.06, 0.1], ["charge_rate_curve", 0.11, 0.99]]
+    assert r["binding_soc_ranges"]["soh1_10s"] == [["current_rating", 0.01, 0.08], ["charge_rate_curve", 0.09, 0.99]]
+    has("10 s charge limit from 9 % SOC upwards")
     assert r["binding_soc_ranges"]["soh0.8_10s"][-1] == ["voltage", 0.99, 0.99]
     v = r["limit_10s_a"]["soh1"]["0.5"]
     has(f"from {v['voltage_and_rating_only']:g} A to {v['with_curve']} A")
 
 
 def test_c_and_fmu_numbers():
-    has(f"{C['plant']['total_steps']} plant steps", f"{C['limits']['states']} limits", f"{C['plant']['c_ns_per_step_median']} ns",
-        f"{C['limits']['c_us_per_limit_mean']} us", f"over {F['total_steps']} steps")
+    has(f"{C['plant']['total_steps']} plant steps", f"{C['limits']['states']} limits", f"{C['limits']['temperature_bound']} of them set by the temperature limit",
+        f"over {F['total_steps']} steps")
+    timing(r"plant step takes ([\d.]+) ns", C["plant"]["c_ns_per_step_median"])
+    timing(r"one limit ([\d.]+) us", C["limits"]["c_us_per_limit_mean"])
     assert max(v for k, v in {**C["plant"], **C["limits"], **F}.items() if k.startswith("max_abs")) == 0.0
     assert F["fmpy_validation_problems"] == [] and X["fmuCheck"]["checker_summary"] == ["0 Warning(s)", "0 Error(s)"]
-    has(f"Checker {X['fmuCheck']['version']}", X["fmusim"]["version"], f"all {X['fmusim']['rows']} points")
+    has(f"Checker {X['fmuCheck']['version']}", X["fmusim"]["version"], f"all {X['fmusim']['points_compared']} points")
