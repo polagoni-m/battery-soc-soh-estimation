@@ -493,7 +493,7 @@ def main():
 
 def plots(p, tab, ft, th, growth, cfg, ox, mp, a0, a1, s0):
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.7), sharey=True)
-    ss = np.linspace(0.05, 1.0, 120)
+    ss = np.linspace(0.0, 1.0, 126)
     col = {"current_rating": "0.8", "charge_rate_curve": "#f5b7b1", "voltage": "#aed6f1", "soc": "#d5f5e3"}
     for a, (soh, h) in zip(ax, ((1.0, 10), (0.8, 10), (0.8, 30))):
         q, rs = tab.capacity(25) * soh, lim.resistance_scale(soh, growth)
@@ -512,7 +512,7 @@ def plots(p, tab, ft, th, growth, cfg, ox, mp, a0, a1, s0):
     save(fig, OUT / "charge_limit_constraints.png")
 
     fig, ax = plt.subplots(1, 4, figsize=(15, 3.6))
-    soc = np.linspace(0.05, 1.0, 58)
+    soc = np.linspace(0.0, 1.0, 61)
     for k, (T, col) in enumerate(((0, "#2471a3"), (10, "#17a589"), (25, "#d68910"), (40, "#c0392b"))):
         for soh, ls in ((1.0, "-"), (0.8, "--")):
             L = lim.Limiter(ft, th, cfg, tab.capacity(T) * soh, lim.resistance_scale(soh, growth))
