@@ -7,7 +7,8 @@ measurements, then checks ports of the same logic in C99 and Simulink against th
 reference. The LG 18650HG2 data (McMaster, CC BY 4.0) is used for the OCV curve, 1RC/2RC
 equivalent-circuit identification, held-out voltage validation and SOC filtering; the Oxford
 Battery Degradation Dataset 1 (ODbL 1.0) is used for capacity-fade estimation and end-of-life
-prediction. The 6-series pack, its thermal model, precharge circuit and all fault injections
+prediction. A one-state thermal model is fitted to the LG surface temperature and coupled to the
+circuit; current and power limits are computed from the coupled model. The 6-series pack, its thermal model, precharge circuit and all fault injections
 for the BMS logic are simulated. No cells were tested and nothing runs on an embedded target.
 
 ## How it works
@@ -30,6 +31,14 @@ flowchart LR
   PACK --> B2B
   REF --> ML[scripts/export_matlab_refs.py<br/>matlab/run_simulink_b2b.m]
   REF --> PB[scripts/run_pybamm.py<br/>SPM / SPMe, Chen2020]
+  LOAD --> TH[batt/thermal.py<br/>scripts/run_thermal.py]
+  REF <--> TH
+  TH --> TSOC[scripts/run_thermal_soc.py]
+  TH --> LIM[batt/limits.py<br/>scripts/run_limits.py]
+  PL[scripts/run_plating.py<br/>DFN, Chen2020] --> LIM
+  TH --> CT[c/src/batt_thermal.c, batt_limits.c<br/>scripts/run_c_thermal_b2b.py]
+  LIM --> CT
+  CT --> FMU[scripts/build_fmu.py<br/>scripts/run_fmu.py]
   LOAD --> SOH[batt/soh.py + scripts/run_soh.py<br/>features, ridge, RLS, EOL]
 ```
 
@@ -71,6 +80,21 @@ Walk-through:
 10. **SOH and EOL** ([`batt/soh.py`](../batt/soh.py), [`scripts/run_soh.py`](../scripts/run_soh.py)).
     Pseudo-OCV features, ridge and RLS capacity estimators and three EOL predictors, all evaluated
     leave-one-cell-out.
+
+11. **Thermal model and coupling** ([`batt/thermal.py`](../batt/thermal.py),
+    [`scripts/run_thermal.py`](../scripts/run_thermal.py)). Heat comes from the 2RC model at the predicted
+    temperature, so fit and heat are iterated to a fixed point. Fit on Mixed1/Mixed2, open-loop check on
+    the 15 held-out cycles. Ambient is the first sample of each file. The HPPC temperature is not
+    used for fitting: at 0, 10 and 40 °C it contains excursions towards room temperature that are not
+    self-heating.
+12. **Temperature faults** ([`scripts/run_thermal_soc.py`](../scripts/run_thermal_soc.py)). The filters of
+    step 5 with measured, modelled and stuck temperature inputs.
+13. **Charge-rate curve** ([`scripts/run_plating.py`](../scripts/run_plating.py)). DFN anode potential,
+    then an iteration that lowers the curve until charges along it stay above 0 V.
+14. **Limits** ([`batt/limits.py`](../batt/limits.py), [`scripts/run_limits.py`](../scripts/run_limits.py)).
+    Bisection on the coupled model; checks on a finer plant, HPPC pulses, held-out cycles and in closed loop.
+15. **C99 plant, limiter and FMU** ([`scripts/run_c_thermal_b2b.py`](../scripts/run_c_thermal_b2b.py),
+    [`scripts/build_fmu.py`](../scripts/build_fmu.py), [`scripts/run_fmu.py`](../scripts/run_fmu.py)).
 
 ## Key equations
 
@@ -148,6 +172,45 @@ $$
 with $\mathrm{SOH}_\mathrm{thr} = 0.8$. `map_power_law` fits $(\ln a, b)$ under a Gaussian prior
 learnt from the training cells.
 
+**Dissipated heat over one step** ([`batt/thermal.py`](../batt/thermal.py), `step_heat`; same in
+`c/src/batt_thermal.c`). With $e_j = v_j - R_j I$ at the start of the step and $a_j = e^{-\Delta t/\tau_j}$:
+
+$$
+q = R_0 I^2 + \sum_j \Big[ R_j I^2 + \frac{2 I e_j \tau_j (1 - a_j)}{\Delta t}
+  + \frac{e_j^2 \tau_j (1 - a_j^2)}{2 R_j \Delta t} \Big]
+$$
+
+the exact step average of $R_0 I^2 + \sum_j v_j^2 / R_j$. Over any record, $\int I(\mathrm{OCV} - V)\,dt$ equals
+this heat plus the energy left in the RC branches (tested).
+
+**One-state thermal model** (`OneState`): $C\dot T = q - (T - T_a)/R$, so with $a = e^{-\Delta t/(RC)}$
+
+$$
+T_{k+1} = T_a + a\,(T_k - T_a) + R (1 - a)\, q_k
+$$
+
+**Why two states cannot be identified** (`TwoState.identifiable`). Heat enters the core, the sensor is
+on the surface:
+
+$$
+\frac{T_s - T_a}{q} = \frac{R_{sa}}{C_s C_c R_{cs} R_{sa}\, s^2 + (C_c R_{cs} + C_c R_{sa} + C_s R_{sa})\, s + 1}
+$$
+
+Three coefficients, four parameters: a one-dimensional family has the same surface response.
+
+**Limit** ([`batt/limits.py`](../batt/limits.py), `Limiter.limit`): the largest $I \le I_\mathrm{rating}(T)$ such that,
+for constant $I$ and all samples $0 \le t \le H$, $V \ge V_\min$ (or $\le V_\max$), SOC stays in range,
+$T \le T_\max - T_\mathrm{margin}$ and, for charging, $|I| \le Q\, c(\mathrm{SOC})$ with $c$ the charge-rate curve.
+Power is that current times the lowest predicted voltage. The one-shot formula it is compared with
+(`Limiter.closed_form`) is
+
+$$
+I = \frac{\mathrm{OCV} - \sum_j e^{-H/\tau_j} v_j - V_\mathrm{lim}}
+         {R_0 + \sum_j R_j (1 - e^{-H/\tau_j}) + \frac{H}{3600 Q} \frac{\partial \mathrm{OCV}}{\partial \mathrm{SOC}}}
+$$
+
+**Ageing**: $R = R_\mathrm{fresh}\,(1 + g\,(1 - \mathrm{SOH}))$, $Q = \mathrm{SOH}\cdot Q_\mathrm{fresh}$, with $g$ from the Oxford cells.
+
 ## Design choices
 
 - **Lookup tables over analytic fits** for OCV and R/tau, because tables port directly to C and to
@@ -164,6 +227,15 @@ learnt from the training cells.
   at 0.1 s (identification) and 1 s (filters) without step-size error.
 - **Bias-augmented EKF over a larger process noise**, because a constant current offset is a
   deterministic error that a white-noise model cannot remove.
+- **One thermal state over two**, because the second changes the held-out error by far less than the
+  sensor step and cannot be identified from the surface.
+- **Dissipation as heat source, no entropic term**, because the OCV tables at the four temperatures imply
+  dOCV/dT of inconsistent sign: they are separate slow tests, each normalised by its own capacity.
+- **Temperature margin from training error over held-out error**, so the held-out cycles stay a check. It
+  covers model error; the 50-55 °C derating with a measured temperature covers the rest.
+- **Self-consistent charge-rate curve over reading rates off constant-current runs**, because the
+  latter lets the electrode go below 0 V when the charge follows it.
+- **DFN over SPMe for the anode potential**, because they disagree near the threshold.
 - **Python as the single reference**, with C and Simulink compared to it sample by sample, over
   separate implementations validated only against data; differences then point at the port, not
   at the model.
@@ -177,13 +249,19 @@ learnt from the training cells.
 - One HG2 cell per temperature; no cell-to-cell variation or ageing in the ECM.
 - The SOC reference is the tester's own Coulomb count normalised by the C/20 capacity, so it
   shares any error in that normalisation.
-- No hysteresis state, no current-dependent resistance, no thermal coupling in the ECM; the model
-  is weakest below 10 % SOC, at high C-rate and at 0 °C.
+- No hysteresis state and no current-dependent resistance in the ECM; the model is weakest below 10 % SOC, at high C-rate and at 0 °C.
 - The ridge penalty of the stage-2 refinement was set once, without a separate validation split.
 - SOH uses 8 cells of one chemistry ageing under one condition; the features need a slow
   pseudo-OCV charge.
 - The BMS thresholds are illustrative, not from a datasheet; the pack, thermal model, precharge
   circuit and faults are simulated; there is no functional-safety analysis.
+- Temperature above about 41 °C is outside the data: resistances are held at their 40 °C values and the
+  thermal model is extrapolated. Rises in the data stay below 5 °C.
+- The thermal R and C are effective values of an instrumented cell in its rig. A sensor that reads
+  low would bias both, and the data cannot show it.
+- Grid, ageing and closed-loop checks of the limits use the limiter's own equations as the plant; the
+  measured checks are the HPPC pulses (used in stage-1 identification) and the held-out cycles.
+- Resistance growth and the charge-rate curve come from other cells.
 - The PyBaMM parameters describe a different cell (LG M50), so that comparison is about model
   structure, not a parameterised electrochemical model of the HG2.
 
@@ -202,3 +280,9 @@ README numbers against these files.
 | C vs Python differences, C runtime | [`scripts/run_c_b2b.py`](../scripts/run_c_b2b.py) `--full` | [`results/c_b2b/summary.json`](../results/c_b2b/summary.json) |
 | Simulink vs Python differences | [`matlab/run_simulink_b2b.m`](../matlab/run_simulink_b2b.m) | [`results/matlab/summary.json`](../results/matlab/summary.json) |
 | SPM / SPMe vs 2RC ECM | [`scripts/run_pybamm.py`](../scripts/run_pybamm.py) | [`results/pybamm/summary.json`](../results/pybamm/summary.json) |
+| Thermal fit, held-out temperature and coupled voltage RMSE | [`scripts/run_thermal.py`](../scripts/run_thermal.py) | [`results/thermal/summary.json`](../results/thermal/summary.json), [`results/thermal/temperature_validation.csv`](../results/thermal/temperature_validation.csv), [`results/thermal/voltage_coupling.csv`](../results/thermal/voltage_coupling.csv) |
+| SOC RMSE per temperature input | [`scripts/run_thermal_soc.py`](../scripts/run_thermal_soc.py) | [`results/thermal_soc/summary.json`](../results/thermal_soc/summary.json) |
+| Anode potential, charge-rate curve | [`scripts/run_plating.py`](../scripts/run_plating.py) | [`results/plating/summary.json`](../results/plating/summary.json) |
+| Limits: grid, pulses, horizons, margin, closed loop | [`scripts/run_limits.py`](../scripts/run_limits.py) | [`results/limits/summary.json`](../results/limits/summary.json), CSV files beside it, [`results/soh/resistance_growth.csv`](../results/soh/resistance_growth.csv) |
+| C coupled cell and limiter vs Python | [`scripts/run_c_thermal_b2b.py`](../scripts/run_c_thermal_b2b.py) `--full` | [`results/c_b2b/thermal_limits.json`](../results/c_b2b/thermal_limits.json) |
+| FMU vs Python, FMI tool checks | [`scripts/run_fmu.py`](../scripts/run_fmu.py) `--full --external` | [`results/fmu/summary.json`](../results/fmu/summary.json), [`results/fmu/external_checks.json`](../results/fmu/external_checks.json) |

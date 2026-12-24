@@ -5,14 +5,18 @@
 Li-ion cell modelling, SOC and SOH estimation, and BMS logic, built and evaluated offline on
 public lab data: 1RC/2RC equivalent-circuit models identified on LG 18650HG2 HPPC tests and
 validated on held-out drive cycles at 0-40 °C; Coulomb counting, EKF, UKF and a bias-augmented
-EKF under sensor faults; capacity-fade estimation and end-of-life prediction on the Oxford
+EKF under sensor faults; a reduced-order thermal model coupled both ways to the cell model, and
+predictive current and power limits built on it; capacity-fade estimation and end-of-life prediction on the Oxford
 degradation data with a leave-one-cell-out split; a BMS state machine on a simulated 6-series
 pack; a portable C99 port of the EKF and BMS checked back-to-back against Python; a Simulink
-model checked against Python; and a PyBaMM single-particle-model comparison.
+model checked against Python; an FMI 2.0 co-simulation FMU of the electro-thermal cell; and PyBaMM
+physics-model studies.
 
 Headline results: **19.22 mV** mean voltage RMSE on 15 held-out drive cycles at 0-40 °C (2RC refined);
 **0.83 %** SOC RMSE for the bias-augmented EKF under a +100 mA sensor bias (Coulomb counting 5.16 %);
-**0.42 %** SOH MAE leave-one-cell-out; the C99 EKF matches Python to 4.4e-16 in SOC.
+**0.205 °C** mean surface-temperature RMSE on the same held-out cycles, predicted from current and the start
+temperature (0.818 °C if it is held constant); **0.42 %** SOH MAE leave-one-cell-out; the C99 EKF
+matches Python to 4.4e-16 in SOC.
 
 ![SOC estimate under combined faults](results/soc/soc_demo.gif)
 
@@ -40,15 +44,21 @@ flowchart LR
   BMS <-->|back-to-back| C
   EST <-->|back-to-back| SL[Simulink model<br/>MATLAB Function blocks]
   REF --> PB[PyBaMM SPM/SPMe<br/>Chen2020 comparison]
+  REF <-->|heat / temperature| TH[One-state thermal model<br/>fit on Mixed1+Mixed2]
+  TH --> LIM[2/10/30 s current and<br/>power limits]
+  DFN[PyBaMM DFN<br/>anode potential] --> LIM
+  OX -->|resistance growth| LIM
+  TH --> FMU[C99 plant and limiter<br/>FMI 2.0 FMU]
+  LIM --> FMU
   OX --> SOH[SOH: ICA/partial-charge<br/>features, ridge, RLS]
   OX --> RUL[EOL / RUL prediction<br/>leave-one-cell-out]
 ```
 
 | Folder | Contents |
 |---|---|
-| `batt/` | Python reference: `data`, `ocv`, `ecm`, `estimators`, `soh`, `bms`, `pack` |
-| `scripts/` | `fetch_data.py`, one `run_*.py` per study, `run_all.py`, `gen_c_tables.py`, `export_matlab_refs.py` |
-| `c/` | C99 EKF (`batt_ekf.c`) and BMS (`bms.c`), generated tables, replay tools, C unit tests, Makefile |
+| `batt/` | Python reference: `data`, `ocv`, `ecm`, `estimators`, `thermal`, `limits`, `soh`, `bms`, `pack` |
+| `scripts/` | `fetch_data.py`, one `run_*.py` per study, `run_all.py`, `gen_c_tables.py`, `build_fmu.py`, `export_matlab_refs.py` |
+| `c/` | C99 EKF (`batt_ekf.c`), BMS (`bms.c`), coupled cell (`batt_thermal.c`) and limiter (`batt_limits.c`), FMU wrapper (`fmu/`), generated tables, replay tools, C unit tests, Makefile |
 | `matlab/` | Simulink model `batt_ekf_sim.slx`, the script that builds it, MATLAB EKF/ECM functions, comparison runner |
 | `results/` | Every number and plot quoted below (JSON/CSV/PNG) |
 | `tests/` | pytest suite (synthetic-truth tests + checks of committed results and of this README) |
@@ -57,9 +67,9 @@ flowchart LR
 
 | Dataset | Used for | Licence | Committed? |
 |---|---|---|---|
-| **LG 18650HG2 Li-ion Battery Data**, P. Kollmeyer, C. Vidal, M. Naguib, M. Skells, McMaster University, Mendeley Data, [doi:10.17632/cp3473x7xv.3](https://doi.org/10.17632/cp3473x7xv.3). 3 Ah cell; C/20, HPPC, UDDS/HWFET/LA92/US06/Mixed cycles at 0, 10, 25, 40 °C. | OCV, ECM identification and validation, SOC filters | CC BY 4.0 | No (32 files, 48 MB fetched with SHA-256 check). Two small derivatives in `data/derived/` (see its README for the changes made). |
-| **Oxford Battery Degradation Dataset 1**, C. Birkl, D. Howey, University of Oxford, [doi:10.5287/bodleian:KO2kdmYGg](https://doi.org/10.5287/bodleian:KO2kdmYGg); see also C. R. Birkl, *Diagnosis and Prognosis of Degradation in Lithium-Ion Batteries*, PhD thesis, Oxford, 2017. 8 Kokam 740 mAh pouch cells, Artemis urban drive-cycle ageing at 40 °C, 1C and pseudo-OCV characterisation every 100 cycles. | SOH and end-of-life | ODbL 1.0 (contents DbCL 1.0) | No. Extracted per-checkpoint tables in `results/soh/` are shared under ODbL 1.0 (`results/soh/DATA-LICENCE.md`). |
-| **PyBaMM "Chen2020" parameter set**: C.-H. Chen et al., *J. Electrochem. Soc.* 167, 080534 (2020), LG M50 21700 cell. | Physics-model comparison | PyBaMM is BSD-3-Clause | Used through the `pybamm` package. |
+| **LG 18650HG2 Li-ion Battery Data**, P. Kollmeyer, C. Vidal, M. Naguib, M. Skells, McMaster University, Mendeley Data, [doi:10.17632/cp3473x7xv.3](https://doi.org/10.17632/cp3473x7xv.3). 3 Ah cell; C/20, HPPC, UDDS/HWFET/LA92/US06/Mixed cycles at 0, 10, 25, 40 °C. | OCV, ECM and thermal identification and validation, SOC filters, pulse limits | CC BY 4.0 | No (32 files, 48 MB fetched with SHA-256 check). Two small derivatives in `data/derived/` (see its README for the changes made). |
+| **Oxford Battery Degradation Dataset 1**, C. Birkl, D. Howey, University of Oxford, [doi:10.5287/bodleian:KO2kdmYGg](https://doi.org/10.5287/bodleian:KO2kdmYGg); see also C. R. Birkl, *Diagnosis and Prognosis of Degradation in Lithium-Ion Batteries*, PhD thesis, Oxford, 2017. 8 Kokam 740 mAh pouch cells, Artemis urban drive-cycle ageing at 40 °C, 1C and pseudo-OCV characterisation every 100 cycles. | SOH, end-of-life, resistance growth | ODbL 1.0 (contents DbCL 1.0) | No. Extracted per-checkpoint tables in `results/soh/` are shared under ODbL 1.0 (`results/soh/DATA-LICENCE.md`). |
+| **PyBaMM "Chen2020" parameter set**: C.-H. Chen et al., *J. Electrochem. Soc.* 167, 080534 (2020), LG M50 21700 cell. | Physics-model comparison, anode-potential charge limit | PyBaMM is BSD-3-Clause | Used through the `pybamm` package. |
 
 The reference SOC is the tester's own Coulomb count (0.1 % of full-scale current accuracy),
 normalised by the C/20 capacity at each temperature (2.5961 Ah at 0 °C, 2.7782 Ah at 25 °C).
@@ -73,8 +83,11 @@ make -C c all test                 # C99 build with gcc -Werror, C unit tests
 python -m pytest -q                # no raw data needed
 
 python scripts/fetch_data.py       # ~48 MB LG files + 266 MB Oxford file into ~/data/battery
-python scripts/run_all.py          # regenerates everything in results/ except the Simulink file
+python scripts/run_all.py          # regenerates everything in results/ except the two files named below
 ```
+
+`results/matlab/` needs MATLAB (below); `results/fmu/external_checks.json` needs the two FMI tools:
+`FMUCHECK=<fmuCheck.linux64> FMUSIM=<fmusim> python scripts/run_fmu.py --full --external`.
 
 Simulink comparison (needs MATLAB R2026b with Simulink and a supported C compiler for MATLAB
 Function blocks; not run in CI, its committed result file is checked by pytest):
@@ -275,6 +288,176 @@ What the comparison says:
 - The electrochemical model has no temperature dependence in this comparison (the parameter set
   is for 25 °C), so it says nothing about the ECM's larger errors at 0 °C.
 
+### 8. Reduced-order thermal model, coupled to the cell model
+
+Heat is the resistive dissipation of the 2RC model (R0 and both RC branches, integrated exactly over
+each step). A one-state lumped model (C dT/dt = q - (T - Ta)/R) is fitted on Mixed1 and Mixed2 and
+then predicts the surface temperature of the **15 held-out drive cycles** open loop from the current,
+the starting SOC and the first temperature sample, which also serves as the ambient (the chamber
+temperature is not logged).
+
+| Surface temperature, 15 held-out cycles | mean RMSE |
+|---|---|
+| start temperature held constant (baseline) | 0.818 °C |
+| **one-state model** | **0.205 °C** |
+| two-state (core and surface) model | 0.2 °C |
+| one-state model, heat from the measured overpotential | 0.179 °C |
+
+- The one-state model removes 74.9 % of the baseline error and is better on 15 of 15 cycles; its error
+  is about twice the 0.105 °C step of the logged sensor. Worst cycle: 0.464 °C RMSE.
+- It under-predicts the peak: mean peak-rise error -0.359 °C (mean absolute 0.379 °C), mostly at the
+  end of discharge. That is the unsafe direction for a temperature limit; section 10 shows how the
+  limiter handles it.
+- Fitted values: C = 118.74 J/K (95 % interval ±6.2 %), R = 2.077 K/W (±9.3 %), time constant 246.6 s;
+  intervals from leave-one-run-out refits. They describe the instrumented cell in its test rig.
+- **Two states are not worth it here.** The gain is 0.005 °C, far below the sensor step, and surface
+  data cannot fix the split: the heat-to-surface response has three coefficients for four parameters, so
+  core-to-surface resistances from 0.76 to 7.01 K/W give the same surface temperature to 1e-12 °C.
+  The one-state model is used everywhere, and no core temperature is reported.
+- Entropic heat is left out: the dOCV/dT implied by the per-temperature OCV tables changes sign
+  between temperature pairs (mean -1.14 mV/K for 10-25 °C, +0.72 mV/K for 25-40 °C), so this data does
+  not support a coefficient.
+
+![Surface temperature on held-out cycles](results/thermal/temperature_held_out.png)
+
+**Two-way coupling.** Temperature sets R0, R, τ and OCV; the circuit's dissipation heats the cell.
+Held-out terminal-voltage RMSE (mean of 15 cycles):
+
+| Temperature given to the 2RC tables | mean RMSE | at 0 °C |
+|---|---|---|
+| start temperature, held constant (isothermal) | 20.57 mV | 33.36 mV |
+| **predicted by the coupled model, no temperature sensor** | **19.08 mV** | **29.9 mV** |
+| measured surface temperature (the 19.22 mV of section 1) | 19.22 mV | 30.35 mV |
+
+The fair baseline for the coupled model is the isothermal 20.57 mV. The 19.22 mV of section 1 was
+obtained with the *measured* temperature as an input; the coupled model reaches the same accuracy
+without that sensor. The gain is concentrated where the cell heats up while cold (US06 at 0 °C: 69.6 to
+55.54 mV); coupling is better on 9 of 15 cycles and changes the 25 and 40 °C means by less than 1 mV.
+
+### 9. SOC estimation when the temperature is wrong
+
+The same EKFs on the 15 held-out cycles with different temperature inputs (mean SOC RMSE, nominal
+scenario, no retuning):
+
+| Temperature input to the filter | EKF-2RC | EKF+bias-2RC |
+|---|---|---|
+| measured surface temperature | 1.42 % | 0.83 % |
+| **thermal model, sensor lost after the first sample** | **1.35 %** | **0.82 %** |
+| stuck at 0 °C | 5.88 % | 4.63 % |
+| stuck at 10 °C | 3.87 % | 3.35 % |
+| stuck at 25 °C | 3.22 % | 3.38 % |
+| stuck at 40 °C | 4.7 % | 4.79 % |
+
+A cell at 0 °C read as 40 °C gives 9.73 % RMSE (EKF-2RC, 2.6 % with the right temperature); a 40 °C cell
+read as 0 °C gives 8.48 % (0.25 %). The cold side is the sensitive one: a 10 °C cell read as 0 °C (5.96 %)
+is worse off than a 40 °C cell read as 25 °C (3.16 %). Giving the filter the correct capacity does not repair it (0 °C read as 40 °C: 10.26 %), so
+the error comes from the resistance and OCV tables. Estimating a current bias does not absorb it either.
+
+![SOC error against temperature input](results/thermal_soc/soc_vs_temperature_input.png)
+
+### 10. Predictive current and power limits
+
+`batt/limits.py` returns the largest constant current that can be held for 2, 10 or 30 s from the present
+state without leaving the envelope: 2.8-4.2 V, 5-100 % SOC, 55 °C less a margin, a charge-rate curve from
+an electrochemical model (section 11), and a current rating derated from 50 °C upwards and below
+10 °C for charging. It bisects on the coupled model, so heating and SOC change during the pulse count.
+Ageing enters as less capacity and more resistance.
+
+![Closed loop with and without the limiter](results/limits/closed_loop.gif)
+
+*Simulated: 85 % SOH cell at 40 °C ambient, 18 A for 40 s in every minute. Without the limiter the cell
+reaches 59.02 °C and trips the BMS under-voltage fault at 562.1 s after 5.52 Wh; with it the cell stays at
+or below 52.4 °C, never trips, and delivers 6.27 Wh.*
+
+**Against measured pulses.** The LG HPPC test applies about 10 s pulses and cuts or current-limits them
+at 2.8 V and 4.2 V, which gives a measured yes/no answer for a 10 s limit. HPPC pulses are **not held
+out**: they were used in stage 1 of the identification.
+
+| HPPC pulses (not held out) | discharge | charge |
+|---|---|---|
+| completed pulses the predicted limit allows | 157 of 158 | 140 of 140 |
+| voltage-limited pulses it refuses | 14 of 18 | 22 of 22 |
+| end-of-pulse voltage RMSE | 37.6 mV | 13.2 mV |
+| current error at the measured end voltage, median / 95th percentile | 5.6 / 17.8 % | 6.6 / 16.2 % |
+
+Together: 297 of 298 completed HPPC pulses allowed and 36 of 40 voltage-limited ones refused (not held
+out). The 4 that the limit wrongly allowed are all discharges at 3-12 % SOC. The tester cut them at 2.8 V
+after 6.1-9.2 s, and the predicted 10 s limit was 7-23 % above the applied current. The likely
+reasons: OCV and resistance change fastest there, HPPC levels are sparse, and a 2RC model has no term for
+the diffusion limit that ends such a pulse. Low-SOC discharge limits therefore need a current margin of that size. The
+largest voltage errors are at 0 °C (65.5 mV RMSE, 241.0 mV worst, near full charge, where the model predicts
+too low a voltage and the limit is conservative).
+
+**Held-out drive cycles.** From the EKF state, terminal voltage 2, 10 and 30 s ahead is predicted with
+12.19, 12.58 and 13.93 mV mean RMSE (15 held-out cycles, future current known).
+
+**Check on the simulated plant** (same equations, 0.1 s step; 4158 limits over 11 SOC, 7 temperatures,
+3 ages, 3 load histories):
+
+| | result |
+|---|---|
+| largest voltage excess when holding the limit | 1.362 mV; no SOC, temperature or charge-rate violation |
+| limits set by a prediction (the rest are the current rating) | 2298; all 2298 violate a constraint 2 % above |
+| one-shot formula with frozen parameters instead of bisection | 386 of 4059 exceed the voltage limit by more than 1 mV, up to 82.4 mV |
+| fresh-cell limits applied to aged cells | 692 of 2706 exceed it by more than 1 mV, up to 856.5 mV |
+
+**Temperature margin.** The thermal model reads low by at most 0.852 °C on the *training* cycles, so
+the limiter subtracts 0.9 °C from 55 °C; on the held-out cycles the largest shortfall is 0.779 °C. As a
+harder test, the plant is made to heat up 1.326 times as much as the model, the worst peak-rise ratio on the
+training cycles:
+
+- In closed loop the limiter still holds the cell to 52.82 °C, against an over-temperature trip at 328.3 s
+  without it. The result is the same with no margin: the measured temperature is fed back every
+  second and the rating is derated from 50 °C, and that is what protects the cell.
+- A single limit held for 300 s on that hotter plant ends up to 3.7 °C above 55 °C. The margin does not
+  cover a long open-loop hold; the limit has to be recomputed.
+- Within 30 s the temperature prediction never sets the limit, because the thermal time constant is
+  246.6 s. For a 300 s hold it sets 16 of 24 limits, exact to 3.2 mK.
+
+**Ageing.** 517 Oxford checkpoints give R/R_fresh = 1 + 3.62 (1 - SOH) for the 1C apparent resistance
+(leave-one-cell-out error 0.086). Those are 740 mAh pouch cells of another chemistry aged at 40 °C, so
+the trend is an assumption for the HG2. Growth accelerates beyond 20 % fade, where the line is low by 0.112
+on average.
+
+![Power limits, measured pulses and resistance growth](results/limits/limits_overview.png)
+
+### 11. Charge limit from the anode potential
+
+Lithium plating becomes possible when the negative electrode falls below 0 V against lithium. A
+Doyle-Fuller-Newman model (PyBaMM, **Chen2020 parameters: the LG M50, a different cell from the
+HG2**, isothermal 25 °C) gives the charge rate at which that happens at each SOC.
+
+- Constant-current charging reaches 0 V at 58.5 % SOC at 1C and at 28.3 % SOC at 1.5C; at 0.4C it stays above.
+- Reading the limit off those runs is not safe: a charge that follows it reaches -23.5 mV, because the
+  electrode arrives more polarised. The curve is lowered until charges started at 0, 20, 40, 60 and
+  80 % SOC all stay above 0 V. Following it takes 41.3 min from 0 to 80 % (constant 1C: 48 min and
+  -33.3 mV).
+- Doubling or tripling the mesh moves the potential by at most 0.3 mV and the 1C crossing by 0.0003 SOC.
+  SPMe differs from DFN by up to 43.69 mV and puts the 1C crossing at 63.9 % SOC, so DFN is used.
+
+The curve is part of the limiter. On the HG2 model at 25 °C it sets the 10 s charge limit from 11 % SOC
+upwards on a fresh cell; below that the 6 A rating does, and the voltage limit only takes over at 99 %
+SOC on an aged cell. At 50 % SOC it cuts the limit from 6 A to 2.93 A.
+
+![Which constraint sets the charge limit](results/limits/charge_limit_constraints.png)
+
+It is a limit *shape* transferred by C-rate, not an HG2 plating limit. The parameter set carries no
+temperature dependence, so the curve says nothing about cold charging; the 0-10 °C ramp to zero is a
+separate rule.
+
+### 12. Real-time artefacts: C99 and FMU
+
+- **C99**: `batt_thermal.c` (coupled cell) and `batt_limits.c` (limiter), same rules as section 5. Against
+  Python the difference is 0.0 on 259440 plant steps (15 held-out cycles, fresh and aged) and on 2016
+  limits, with 0 binding-constraint mismatches. One plant step takes 75.1 ns and one limit 22.8 us on
+  average on the host PC (not a microcontroller figure).
+- **FMU**: `scripts/build_fmu.py` packs the same C code as an FMI 2.0 co-simulation unit (Linux x86-64) with
+  current and ambient temperature as inputs and voltage, SOC, temperature and heat as outputs. FMPy
+  reports 0 problems; over 34130 steps (1200 s snippet at 0.1, 1 and 10 s communication steps, US06 at four
+  temperatures, fresh and aged) all outputs equal the Python reference (difference 0.0).
+- Two tools from the FMI project load the same FMU independently: the FMU Compliance Checker 2.0.4
+  (0 warnings, 0 errors) and fmusim 0.18.0; both reproduce the Python outputs at all 1200 points.
+
 ## Design decisions and trade-offs
 
 - **Identification on HPPC, refinement on separate training cycles, validation on cycles never
@@ -287,6 +470,9 @@ What the comparison says:
 - **Filter noise from training residuals**, not tuned on the test cycles.
 - **Python is the reference; C and Simulink are checked against it to machine precision**, so the
   C port and the model can be trusted to compute the same thing, on the host PC.
+- **One thermal state, not two**: the second state gains 0.005 °C and cannot be identified from surface data.
+- **Limits by bisection on the full model**, because the one-shot formula with frozen parameters exceeds
+  the voltage limit in 386 of 4059 cases; the bisection has a fixed upper bound on its work.
 - **Leave-one-cell-out** for every SOH model, including the population prior for EOL.
 
 ## Scope and limitations
@@ -296,24 +482,37 @@ What the comparison says:
 - One HG2 cell per temperature; parameters are not checked against cell-to-cell variation or ageing.
 - The SOC reference is the tester's Coulomb count, so it shares any error in the capacity
   normalisation; the filters are given the same capacity unless the scenario says otherwise.
-- The ECM has no hysteresis state, no current-dependent resistance and no thermal coupling; it is
-  weakest below 10 % SOC, at high C-rate and at 0 °C.
+- The ECM has no hysteresis state and no current-dependent resistance; it is weakest below 10 % SOC, at
+  high C-rate and at 0 °C. Its stage-2 tables were fitted at the nominal chamber temperature, so they
+  already contain some self-heating of the training cycles.
+- Thermal model: compared with one surface sensor on one cell per temperature, rises up to 4.52 °C and
+  temperatures up to 40.8 °C. The limit and closed-loop results above about 41 °C are extrapolation, with
+  resistances held at their 40 °C values. Core temperature is not observable in this data. The
+  effective C and R belong to that test rig; a pack has other cooling.
+- Limits: compared with measured HPPC pulses (not held out) for a fresh cell. The grid, the ageing cases,
+  the temperature limit and the closed loop are simulation with the limiter's own model equations.
+  The envelope values are illustrative, not from a cell datasheet.
+- The resistance-growth trend (Oxford cells) and the charge-rate curve (LG M50 parameters) come from
+  other cells and are not checked on the HG2.
 - The ECM refinement weight (ridge penalty) was set once after a first run under-fitted the
   training cycles; there was no separate validation split for that choice.
 - SOH uses 8 cells of one chemistry ageing under one condition at 40 °C, too few for general claims; features come from a slow
   pseudo-OCV charge that a vehicle would rarely see in full.
-- The BMS pack, thermal model, precharge circuit and fault injections are simulated; thresholds are
+- The BMS pack with its own per-cell thermal constants, precharge circuit and fault injections are simulated; thresholds are
   illustrative, not from a cell datasheet; no ISO 26262 / functional-safety analysis.
 - The PyBaMM comparison uses another cell's parameters; it is a qualitative comparison of model
   structure, not a parameterised electrochemical model of the HG2.
 
 ## Next steps
 
+- Refit the thermal model on data with a logged chamber temperature, larger temperature rises and a
+  core or second surface sensor, so that heating above 41 °C and a core state can be tested.
+- Add a low-SOC diffusion term, or an SOC-dependent current margin, for the discharge limits below 12 % SOC.
 - Add a one-state hysteresis model and current-dependent R0, and identify them on the same split.
 - Joint SOC + capacity estimation (dual EKF) using the Oxford-style partial-charge features online.
 - Fixed-point or single-precision C variant with a cycle count on an MCU simulator.
 - Parameterise the SPMe for the HG2 from its own OCV and pulse data, then use it as a "virtual
-  truth" for the filters at temperatures the dataset does not cover.
+  truth" for the filters at temperatures the dataset does not cover, and to replace the borrowed charge-rate curve.
 
 ## Docs
 
