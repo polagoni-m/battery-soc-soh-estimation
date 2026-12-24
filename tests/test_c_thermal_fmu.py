@@ -67,7 +67,7 @@ def test_comparison_detects_a_parameter_change(b2b, snippet, tmp_path):
 def test_c_limits_match_python(b2b, tmp_path):
     r, m = b2b
     s = r.limits_case(m, tmp_path, 3.62)
-    assert s["states"] == 2016 and s["binding_mismatches"] == 0
+    assert s["states"] == 4176 and s["binding_mismatches"] == 0 and s["temperature_bound"] >= 6
     assert s["max_abs_diff_current_a"] < 1e-6 and s["max_abs_diff_power_w"] < 1e-5
 
 

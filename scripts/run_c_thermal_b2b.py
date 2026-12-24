@@ -49,21 +49,29 @@ def limits_case(m, work, growth):
     p, tab, ft, th = m
     cfg = limit_config()
     rows, py = [], []
-    for soh in (1.0, 0.8):
+    for soh in (1.0, 0.8, 0.7):
         rs = lim.resistance_scale(soh, growth)
         for T in (0.0, 5.0, 10.0, 25.0, 40.0, 50.0, 53.0):
             q = tab.capacity(T) * soh
             L = lim.Limiter(ft, th, cfg, q, rs)
-            for soc in (0.06, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 0.97):
+            for soc in (0.0, 0.02, 0.049, 0.06, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 0.97):
                 for v1, v2 in ((0.0, 0.0), (0.02, 0.03), (-0.01, -0.02)):
                     for h in HORIZONS:
                         for chg in (False, True):
                             rows.append((q, rs, soc, v1, v2, T, min(T, 40.0), h, chg))
                             py.append(L.limit(lim.CellState(soc, v1, v2, T, min(T, 40.0)), h, chg))
+        # 300 s holds: the temperature limit binds, so its margin is part of the comparison
+        for T in (40.0, 45.0, 50.0):
+            q = tab.capacity(T) * soh
+            L = lim.Limiter(ft, th, cfg, q, rs)
+            for soc in (0.7, 0.9):
+                rows.append((q, rs, soc, 0.0, 0.0, T, T, 300.0, False))
+                py.append(L.limit(lim.CellState(soc, 0.0, 0.0, T, T), 300.0))
     c, ns = replay(["limits"], rows, work, "limits")
     py = np.array(py)
     return {"states": len(rows), "max_abs_diff_current_a": float(np.max(np.abs(py[:, 0] - c[:, 0]))),
             "max_abs_diff_power_w": float(np.max(np.abs(py[:, 1] - c[:, 1]))),
+            "temperature_bound": int(np.sum(py[:, 2] == lim.TEMPERATURE)),
             "binding_mismatches": int(np.sum(py[:, 2] != c[:, 2])), "c_us_per_limit_mean": round(ns / 1e3, 2)}
 
 

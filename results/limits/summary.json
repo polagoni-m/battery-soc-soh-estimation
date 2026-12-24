@@ -14,27 +14,27 @@
   "n_bisect": 24,
   "dt": 1.0,
   "chg_c_rate": [
-   2.9819,
-   2.7859,
-   2.2122,
-   1.9212,
-   1.718,
-   1.5256,
-   1.3966,
-   1.3087,
-   1.2142,
-   1.1337,
-   1.059,
-   0.9884,
-   0.935,
-   0.8193,
-   0.7435,
-   0.6582,
-   0.6481,
-   0.5953,
-   0.545,
-   0.4899,
-   0.3541
+   2.9331,
+   2.6474,
+   2.067,
+   1.7884,
+   1.6028,
+   1.399,
+   1.2984,
+   1.1918,
+   1.1109,
+   1.0359,
+   0.9617,
+   0.9012,
+   0.8537,
+   0.7502,
+   0.6685,
+   0.5894,
+   0.5755,
+   0.5257,
+   0.4649,
+   0.4144,
+   0.3195
   ]
  },
  "ageing_oxford": {
@@ -57,10 +57,14 @@
   "scale_at_soh_0p8": 1.724
  },
  "grid": {
-  "n_limits": 4158,
-  "n_nonzero": 4059,
+  "n_limits": 5670,
+  "n_nonzero": 4779,
   "axes": {
    "soc": [
+    0.0,
+    0.02,
+    0.04,
+    0.05,
     0.06,
     0.1,
     0.2,
@@ -102,34 +106,39 @@
   "max_soc_excess_pct_at_limit": -0.0,
   "max_temp_excess_mk_at_limit": -383.588,
   "max_charge_rate_excess_ma_at_limit": -0.0,
-  "limits_set_by_prediction": 2298,
-  "of_those_violated_2pct_above": 2298,
+  "limits_set_by_prediction": 3213,
+  "of_those_violated_2pct_above": 3213,
   "binding": {
-   "charge_rate_curve": 1398,
-   "current_rating": 1860,
-   "soc": 81,
-   "voltage": 819
+   "charge_rate_curve": 1568,
+   "current_rating": 2457,
+   "soc": 771,
+   "voltage": 874
   },
   "binding_charge": {
-   "charge_rate_curve": 1398,
-   "current_rating": 641,
-   "voltage": 40
+   "charge_rate_curve": 1568,
+   "current_rating": 1238,
+   "voltage": 29
   },
   "predictive": {
    "above_1mv": 4,
-   "of": 4059,
+   "of": 4779,
    "max_mv": 1.4
   },
   "closed_form": {
    "above_1mv": 386,
-   "of": 4059,
+   "of": 4779,
    "max_mv": 82.4
   },
   "fresh_limits_on_aged_cell": {
-   "above_1mv": 692,
-   "of": 2706,
+   "above_1mv": 682,
+   "of": 3186,
    "max_mv": 856.5
   }
+ },
+ "brute_force_scan": {
+  "n_limits": 1296,
+  "current_steps": 200,
+  "agree": 1296
  },
  "horizon_300s": {
   "n_limits": 24,
@@ -139,6 +148,10 @@
    "voltage": 7
   },
   "max_temp_excess_mk_at_limit": 3.201,
+  "end_temp_c_when_temperature_binds": [
+   54.097,
+   54.103
+  ],
   "min_temp_excess_mk_2pct_above": 146.71,
   "limit_a_soc80": {
    "25C_soh1": 19.724,
@@ -263,55 +276,60 @@
    "soh1_2s": [
     [
      "current_rating",
-     0.06,
-     0.1
+     0.01,
+     0.09
     ],
     [
      "charge_rate_curve",
-     0.11,
+     0.1,
      0.99
     ]
    ],
    "soh1_10s": [
     [
      "current_rating",
-     0.06,
-     0.1
+     0.01,
+     0.08
     ],
     [
      "charge_rate_curve",
-     0.11,
+     0.09,
      0.99
     ]
    ],
    "soh1_30s": [
     [
      "current_rating",
-     0.06,
-     0.09
+     0.01,
+     0.07
     ],
     [
      "charge_rate_curve",
-     0.1,
-     0.98
-    ],
-    [
-     "voltage",
-     0.99,
+     0.08,
      0.99
     ]
    ],
    "soh0.8_2s": [
     [
+     "current_rating",
+     0.01,
+     0.03
+    ],
+    [
      "charge_rate_curve",
-     0.06,
+     0.04,
      0.99
     ]
    ],
    "soh0.8_10s": [
     [
+     "current_rating",
+     0.01,
+     0.03
+    ],
+    [
      "charge_rate_curve",
-     0.06,
+     0.04,
      0.98
     ],
     [
@@ -322,8 +340,13 @@
    ],
    "soh0.8_30s": [
     [
+     "current_rating",
+     0.01,
+     0.01
+    ],
+    [
      "charge_rate_curve",
-     0.06,
+     0.02,
      0.98
     ],
     [
@@ -336,45 +359,45 @@
   "limit_10s_a": {
    "soh1": {
     "0.1": {
-     "with_curve": 6.0,
+     "with_curve": 5.66,
      "voltage_and_rating_only": 6.0
     },
     "0.3": {
-     "with_curve": 3.86,
+     "with_curve": 3.59,
      "voltage_and_rating_only": 6.0
     },
     "0.5": {
-     "with_curve": 2.93,
+     "with_curve": 2.66,
      "voltage_and_rating_only": 6.0
     },
     "0.7": {
-     "with_curve": 2.06,
+     "with_curve": 1.85,
      "voltage_and_rating_only": 6.0
     },
     "0.9": {
-     "with_curve": 1.51,
+     "with_curve": 1.29,
      "voltage_and_rating_only": 4.21
     }
    },
    "soh0.8": {
     "0.1": {
-     "with_curve": 4.84,
+     "with_curve": 4.52,
      "voltage_and_rating_only": 6.0
     },
     "0.3": {
-     "with_curve": 3.09,
+     "with_curve": 2.87,
      "voltage_and_rating_only": 6.0
     },
     "0.5": {
-     "with_curve": 2.34,
+     "with_curve": 2.13,
      "voltage_and_rating_only": 6.0
     },
     "0.7": {
-     "with_curve": 1.64,
+     "with_curve": 1.48,
      "voltage_and_rating_only": 6.0
     },
     "0.9": {
-     "with_curve": 1.21,
+     "with_curve": 1.03,
      "voltage_and_rating_only": 2.45
     }
    }
@@ -402,9 +425,9 @@
    "end_soc": 0.136
   },
   "with_limiter": {
-   "net_energy_delivered_wh": 6.27,
-   "min_voltage_v": 2.823,
-   "max_voltage_v": 3.985,
+   "net_energy_delivered_wh": 6.28,
+   "min_voltage_v": 2.824,
+   "max_voltage_v": 3.979,
    "max_temp_c": 52.4,
    "seconds_below_v_min": 0,
    "seconds_above_t_limit": 0,
@@ -417,32 +440,92 @@
   "training_max_under_prediction_c": 0.852,
   "margin_used_c": 0.9,
   "held_out_max_under_prediction_c": 0.779,
-  "hotter_plant_heating_ratio_from_training": 1.326,
-  "closed_loop_hotter_plant": {
-   "margin_0C": {
-    "max_temp_c": 52.82,
-    "seconds_above_t_limit": 0,
-    "net_energy_delivered_wh": 6.4,
-    "bms_fault": null,
-    "bms_fault_time_s": null
+  "heating_ratio": {
+   "training_worst": 1.326,
+   "held_out_worst": 2.031,
+   "held_out_cycles_above_training_worst": 8
+  },
+  "closed_loop": {
+   "training_ratio": {
+    "without_limiter": {
+     "max_temp_c": 60.04,
+     "seconds_above_t_limit": 183,
+     "net_energy_delivered_wh": 3.49,
+     "bms_fault": [
+      "OT"
+     ],
+     "bms_fault_time_s": 328.3
+    },
+    "margin_0C": {
+     "max_temp_c": 52.83,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.41,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    },
+    "margin_0.9C": {
+     "max_temp_c": 52.83,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.41,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    }
    },
-   "margin_0.9C": {
-    "max_temp_c": 52.82,
-    "seconds_above_t_limit": 0,
-    "net_energy_delivered_wh": 6.4,
-    "bms_fault": null,
-    "bms_fault_time_s": null
+   "held_out_ratio": {
+    "without_limiter": {
+     "max_temp_c": 60.12,
+     "seconds_above_t_limit": 163,
+     "net_energy_delivered_wh": 2.21,
+     "bms_fault": [
+      "OT"
+     ],
+     "bms_fault_time_s": 198.8
+    },
+    "margin_0C": {
+     "max_temp_c": 53.16,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.63,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    },
+    "margin_0.9C": {
+     "max_temp_c": 53.16,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.63,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    }
    },
-   "without_limiter": {
-    "max_temp_c": 60.04,
-    "seconds_above_t_limit": 183,
-    "net_energy_delivered_wh": 3.49,
-    "bms_fault": [
-     "OT"
-    ],
-    "bms_fault_time_s": 328.3
+   "bare_cell_constants": {
+    "without_limiter": {
+     "max_temp_c": 60.18,
+     "seconds_above_t_limit": 276,
+     "net_energy_delivered_wh": 1.33,
+     "bms_fault": [
+      "OT"
+     ],
+     "bms_fault_time_s": 121.8
+    },
+    "margin_0C": {
+     "max_temp_c": 54.01,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.08,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    },
+    "margin_0.9C": {
+     "max_temp_c": 54.01,
+     "seconds_above_t_limit": 0,
+     "net_energy_delivered_wh": 6.08,
+     "bms_fault": null,
+     "bms_fault_time_s": null
+    }
    }
   },
-  "single_300s_limit_on_hotter_plant_max_above_t_max_c": 3.7
+  "single_300s_limit_max_above_t_max_c": {
+   "training_ratio": 3.7,
+   "held_out_ratio": 13.642,
+   "bare_cell_constants": 37.711
+  }
  }
 }
