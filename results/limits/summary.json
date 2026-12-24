@@ -1,0 +1,230 @@
+{
+ "config": {
+  "v_min": 2.8,
+  "v_max": 4.2,
+  "soc_min": 0.05,
+  "soc_max": 1.0,
+  "t_max": 55.0,
+  "t_margin": 1.0,
+  "i_max_dis": 20.0,
+  "i_max_chg": 6.0,
+  "t_derate_start": 50.0,
+  "t_chg_zero": 0.0,
+  "t_chg_full": 10.0,
+  "n_bisect": 24,
+  "dt": 1.0
+ },
+ "ageing_oxford": {
+  "growth_per_unit_fade": 3.62,
+  "n_checkpoints": 517,
+  "n_cells": 8,
+  "per_cell": {
+   "1": 3.3,
+   "2": 4.45,
+   "3": 3.7,
+   "4": 2.4,
+   "5": 3.39,
+   "6": 2.73,
+   "7": 3.95,
+   "8": 3.76
+  },
+  "leave_one_cell_out_mae_of_ratio": 0.086,
+  "mean_underestimate_above_20pct_fade": 0.112,
+  "max_fade_in_fit": 0.258,
+  "scale_at_soh_0p8": 1.724
+ },
+ "grid": {
+  "n_limits": 4158,
+  "n_nonzero": 4059,
+  "axes": {
+   "soc": [
+    0.06,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.97
+   ],
+   "temp": [
+    0,
+    5,
+    10,
+    25,
+    40,
+    50,
+    53
+   ],
+   "soh": [
+    1.0,
+    0.9,
+    0.8
+   ],
+   "history": [
+    "rested",
+    "after_120s_discharge",
+    "after_120s_charge"
+   ]
+  },
+  "horizons_s": [
+   2,
+   10,
+   30
+  ],
+  "max_voltage_excess_mv_at_limit": 1.362,
+  "max_soc_excess_pct_at_limit": -0.0,
+  "max_temp_excess_mk_at_limit": -283.588,
+  "limits_set_by_prediction": 1263,
+  "of_those_violated_2pct_above": 1263,
+  "binding": {
+   "current_rating": 2895,
+   "soc": 81,
+   "voltage": 1182
+  },
+  "predictive": {
+   "above_1mv": 4,
+   "of": 4059,
+   "max_mv": 1.4
+  },
+  "closed_form": {
+   "above_1mv": 386,
+   "of": 4059,
+   "max_mv": 82.4
+  },
+  "fresh_limits_on_aged_cell": {
+   "above_1mv": 947,
+   "of": 2706,
+   "max_mv": 856.5
+  }
+ },
+ "horizon_300s": {
+  "n_limits": 24,
+  "binding": {
+   "current_rating": 1,
+   "temperature": 16,
+   "voltage": 7
+  },
+  "max_temp_excess_mk_at_limit": 2.96,
+  "min_temp_excess_mk_2pct_above": 144.63,
+  "limit_a_soc80": {
+   "25C_soh1": 19.724,
+   "40C_soh1": 17.408,
+   "45C_soh1": 13.995,
+   "50C_soh1": 8.905,
+   "25C_soh0.8": 12.45,
+   "40C_soh0.8": 13.026,
+   "45C_soh0.8": 10.632,
+   "50C_soh0.8": 6.761
+  }
+ },
+ "measured_hppc_pulses": {
+  "discharge": {
+   "completed_pulses": 158,
+   "completed_and_allowed": 157,
+   "voltage_limited_pulses": 18,
+   "voltage_limited_and_refused": 14,
+   "end_voltage_rmse_mv": 37.6,
+   "end_voltage_bias_mv": 0.3,
+   "end_voltage_rmse_mv_by_temp": {
+    "0": 65.5,
+    "10": 35.9,
+    "25": 19.2,
+    "40": 12.4
+   },
+   "end_voltage_max_abs_mv": 241.0,
+   "current_error_pct_median_abs": 5.6,
+   "current_error_pct_p95_abs": 17.8,
+   "current_error_pulses_above_5a": 114
+  },
+  "charge": {
+   "completed_pulses": 140,
+   "completed_and_allowed": 140,
+   "voltage_limited_pulses": 22,
+   "voltage_limited_and_refused": 22,
+   "end_voltage_rmse_mv": 13.2,
+   "end_voltage_bias_mv": 6.4,
+   "end_voltage_rmse_mv_by_temp": {
+    "0": 12.2,
+    "10": 17.3,
+    "25": 13.7,
+    "40": 7.8
+   },
+   "end_voltage_max_abs_mv": 48.6,
+   "current_error_pct_median_abs": 6.6,
+   "current_error_pct_p95_abs": 16.2,
+   "current_error_pulses_above_5a": 26
+  }
+ },
+ "horizon_prediction_held_out": {
+  "2": {
+   "mean_rmse_mv": 12.19,
+   "mean_rmse_mv_above_6a": 17.89,
+   "worst_p99_abs_mv": 140.0,
+   "by_temp_mv": {
+    "0": 20.64,
+    "10": 13.74,
+    "25": 7.57,
+    "40": 5.67
+   }
+  },
+  "10": {
+   "mean_rmse_mv": 12.58,
+   "mean_rmse_mv_above_6a": 16.16,
+   "worst_p99_abs_mv": 155.1,
+   "by_temp_mv": {
+    "0": 21.17,
+    "10": 14.22,
+    "25": 7.88,
+    "40": 5.86
+   }
+  },
+  "30": {
+   "mean_rmse_mv": 13.93,
+   "mean_rmse_mv_above_6a": 16.34,
+   "worst_p99_abs_mv": 147.3,
+   "by_temp_mv": {
+    "0": 23.59,
+    "10": 15.72,
+    "25": 8.54,
+    "40": 6.51
+   }
+  }
+ },
+ "closed_loop": {
+  "scenario": {
+   "soh": 0.85,
+   "t_amb": 40.0,
+   "soc0": 0.95,
+   "soc_error": 0.05,
+   "duration_s": 1500
+  },
+  "without_limiter": {
+   "net_energy_delivered_wh": 5.52,
+   "min_voltage_v": 2.498,
+   "max_voltage_v": 4.148,
+   "max_temp_c": 59.02,
+   "seconds_below_v_min": 89,
+   "seconds_above_t_limit": 300,
+   "bms_fault": [
+    "UV"
+   ],
+   "bms_fault_time_s": 562.1,
+   "end_soc": 0.136
+  },
+  "with_limiter": {
+   "net_energy_delivered_wh": 6.24,
+   "min_voltage_v": 2.821,
+   "max_voltage_v": 4.148,
+   "max_temp_c": 52.34,
+   "seconds_below_v_min": 0,
+   "seconds_above_t_limit": 0,
+   "bms_fault": null,
+   "bms_fault_time_s": null,
+   "end_soc": 0.053
+  }
+ }
+}
