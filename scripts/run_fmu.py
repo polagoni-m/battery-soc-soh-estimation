@@ -100,7 +100,7 @@ def external(fmu, i, ta, m):
         d = {o: float(np.max(np.abs(y[use, j] - ref[k[use] - 1, j]))) for j, o in enumerate(OUTPUTS) if o != "voltage"}
         ver = subprocess.run([exe, "--version"], capture_output=True, text=True).stdout.strip() if name == "fmusim" else \
             (re.search(r"FMI compliance checker ([\w.]+)", log) or [None, "2.0.4"])[1]
-        res[name] = {"version": ver, "exit_code": r.returncode, "rows": len(rows),
+        res[name] = {"version": ver, "exit_code": r.returncode, "rows": len(rows), "points_compared": int(use.sum()),
                      "warnings_and_errors_logged": len(re.findall(r"\[(?:WARNING|ERROR|FATAL)\]", log)),
                      "max_abs_diff_vs_python": d}
         if name == "fmuCheck":

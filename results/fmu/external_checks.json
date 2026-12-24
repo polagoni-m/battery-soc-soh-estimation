@@ -3,6 +3,7 @@
   "version": "2.0.4",
   "exit_code": 0,
   "rows": 1200,
+  "points_compared": 1199,
   "warnings_and_errors_logged": 0,
   "max_abs_diff_vs_python": {
    "soc": 0.0,
@@ -20,6 +21,7 @@
   "version": "fmusim 0.18.0",
   "exit_code": 0,
   "rows": 1200,
+  "points_compared": 1199,
   "warnings_and_errors_logged": 0,
   "max_abs_diff_vs_python": {
    "soc": 0.0,
