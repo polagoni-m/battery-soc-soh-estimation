@@ -29,7 +29,8 @@ class LimitConfig:
     soc_min: float = 0.05
     soc_max: float = 1.00
     t_max: float = 55.0             # cell temperature limit [degC] (BMS over-temperature fault: 60)
-    t_margin: float = 1.0           # subtracted from t_max for thermal-model error [degC]
+    t_margin: float = 0.9           # subtracted from t_max: largest under-prediction of the thermal
+                                    # model on the TRAINING cycles, rounded up to 0.1 [degC]
     i_max_dis: float = 20.0         # current ratings [A], derated below
     i_max_chg: float = 6.0
     t_derate_start: float = 50.0    # rating falls linearly from here to zero at t_max

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -37,6 +38,19 @@ HORIZONS = (2, 10, 30)
 GRID = {"soc": (0.06, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.97), "temp": (0, 5, 10, 25, 40, 50, 53),
         "soh": (1.0, 0.9, 0.8), "history": ("rested", "after_120s_discharge", "after_120s_charge")}
 ANOMALOUS = {(2, 7400), (5, 5000)}      # abrupt drops reported in run_soh.py
+
+
+def limit_config(**kw):
+    """Limiter settings: temperature margin from the thermal model's TRAINING error, charge-rate
+    curve from the electrochemical model (run_plating.py; another cell, 25 degC parameters)."""
+    u = json.loads((ROOT / "results/thermal/summary.json").read_text())["under_prediction"]["train"]
+    c = json.loads((ROOT / "results/plating/summary.json").read_text())["charge_rate_curve"]["c_rate"]
+    return lim.LimitConfig(**{"t_margin": math.ceil(10 * u["max_measured_minus_model_c"]) / 10, "chg_c_rate": tuple(c), **kw})
+
+
+def hotter(th, ratio):
+    """A plant that heats up `ratio` times more than the model for the same current (same time constant)."""
+    return thm.OneState(th.c / ratio, th.r * ratio)
 
 
 def setup():
@@ -98,20 +112,22 @@ def plant_check(p, tab, ft, th, cfg, x, i, h, q, rs, dt=0.1):
     """Worst excess of each constraint on a fine-step plant held at current i for h seconds."""
     c = thm.CoupledCell(p, tab, th, q, x.soc, x.t_amb, t0=x.temp, dt=dt, r_scale=rs, tab=ft)
     c.v = [x.v1, x.v2]
-    ev = es = et = -1e9
+    ev = es = et = ec = -1e9
     for k in range(int(round(h / dt)) + 1):
         v = c.terminal(i)
         ev = max(ev, (v - cfg.v_max) if i < 0 else (cfg.v_min - v))
         es = max(es, (c.soc - cfg.soc_max) if i < 0 else (cfg.soc_min - c.soc))
         et = max(et, c.temp - (cfg.t_max - cfg.t_margin))
+        if i < 0 and cfg.chg_c_rate:
+            ec = max(ec, -i - q * lim.charge_rate_cap(cfg.chg_c_rate, c.soc))
         c.step(i)
-    return ev, es, et
+    return ev, es, et, ec
 
 
 def grid_job(arg):
     growth, soh, temp = arg
     p, tab, ft, th = setup()
-    cfg = lim.LimitConfig()
+    cfg = limit_config()
     q = tab.capacity(temp) * soh
     rs = lim.resistance_scale(soh, growth)
     aged = lim.Limiter(ft, th, cfg, q, rs)
@@ -132,7 +148,7 @@ def grid_job(arg):
                            "direction": "charge" if chg else "discharge", "limit_a": round(i, 4), "power_w": round(pw, 3),
                            "binding": lim.CONSTRAINT_NAMES[why],
                            "excess_v_mv": round(1e3 * at[0], 3), "excess_soc_pct": round(100 * at[1], 4),
-                           "excess_t_mk": round(1e3 * at[2], 3),
+                           "excess_t_mk": round(1e3 * at[2], 3), "excess_charge_rate_ma": round(1e3 * at[3], 3) if chg else "",
                            "violated_2pct_above": int(max(ab) > 0.0) if why != lim.RATING else int(up > cap),
                            "closed_form_a": round(aged.closed_form(x, h, chg), 4)}
                     for nm, j in (("closed_form", row["closed_form_a"]), ("fresh_cell", fresh.limit(x, h, chg)[0])):
@@ -142,9 +158,10 @@ def grid_job(arg):
     return rows
 
 
-def long_horizon(p, tab, ft, th, growth, h=300.0):
+def long_horizon(p, tab, ft, th, growth, ratio, h=300.0):
     """Discharge limits held for 300 s (about one thermal time constant), where heating matters."""
-    cfg = lim.LimitConfig()
+    cfg = limit_config()
+    hot = hotter(th, ratio)
     rows = []
     for soh in (1.0, 0.8):
         for T in (25, 40, 45, 50):
@@ -157,7 +174,9 @@ def long_horizon(p, tab, ft, th, growth, h=300.0):
                 rows.append({"soh": soh, "temp_c": T, "soc": soc, "limit_a": round(i, 3), "power_w": round(pw, 2),
                              "binding": lim.CONSTRAINT_NAMES[why], "excess_v_mv": round(1e3 * at[0], 3),
                              "excess_t_mk": round(1e3 * at[2], 3), "excess_v_mv_2pct_above": round(1e3 * ab[0], 2),
-                             "excess_t_mk_2pct_above": round(1e3 * ab[2], 2)})
+                             "excess_t_mk_2pct_above": round(1e3 * ab[2], 2),
+                             "hotter_plant_above_t_max_c": round(plant_check(p, tab, ft, hot, cfg, x, i, h, q, rs)[2]
+                                                                 - cfg.t_margin, 3)})
     return rows
 
 
@@ -230,6 +249,31 @@ def pulse_summary(rows):
                   "current_error_pct_median_abs": round(float(np.median(np.abs(ei))), 1),
                   "current_error_pct_p95_abs": round(float(np.percentile(np.abs(ei), 95)), 1),
                   "current_error_pulses_above_5a": len(ei)}
+    out["voltage_limited_but_allowed"] = [
+        {k: r[k] for k in ("temp_c", "soc", "direction", "peak_current_a", "duration_s", "predicted_10s_limit_a")}
+        for r in rows if r["reached_voltage_limit"] and not r["limit_agrees"]]
+    return out
+
+
+def charge_map(tab, ft, th, growth):
+    """Which constraint sets the charge limit along SOC at 25 degC, and what the charge-rate curve costs."""
+    out = {"binding_soc_ranges": {}, "limit_10s_a": {}}
+    soc = [k / 100 for k in range(6, 100)]
+    for soh in (1.0, 0.8):
+        q, rs = tab.capacity(25) * soh, lim.resistance_scale(soh, growth)
+        L, L0 = (lim.Limiter(ft, th, c, q, rs) for c in (limit_config(), limit_config(chg_c_rate=())))
+        for h in HORIZONS:
+            seg = []
+            for s in soc:
+                w = lim.CONSTRAINT_NAMES[L.limit(lim.CellState(s), h, True)[2]]
+                if seg and seg[-1][0] == w:
+                    seg[-1][2] = s
+                else:
+                    seg.append([w, s, s])
+            out["binding_soc_ranges"][f"soh{soh:g}_{h}s"] = seg
+        out["limit_10s_a"][f"soh{soh:g}"] = {f"{s:g}": {
+            "with_curve": round(L.limit(lim.CellState(s), 10.0, True)[0], 2),
+            "voltage_and_rating_only": round(L0.limit(lim.CellState(s), 10.0, True)[0], 2)} for s in (0.1, 0.3, 0.5, 0.7, 0.9)}
     return out
 
 
@@ -273,12 +317,12 @@ def request(t):
     return 18.0 if u < 40.0 else (-6.0 if u < 50.0 else 4.0)
 
 
-def closed_loop(p, tab, ft, th, growth, limited):
+def closed_loop(p, tab, ft, th, growth, limited, ratio=1.0, margin=None):
     """0.1 s plant and BMS fault logic, 1 s estimator and limiter with measured (noisy) inputs."""
-    cfg = lim.LimitConfig()
+    cfg = limit_config() if margin is None else limit_config(t_margin=margin)
     rs = lim.resistance_scale(SC["soh"], growth)
     q = tab.capacity(SC["t_amb"]) * SC["soh"]
-    plant = thm.CoupledCell(p, tab, th, q, SC["soc0"], SC["t_amb"], dt=0.1, r_scale=rs, tab=ft)
+    plant = thm.CoupledCell(p, tab, hotter(th, ratio), q, SC["soc0"], SC["t_amb"], dt=0.1, r_scale=rs, tab=ft)
     pa = ecm.EcmParams(p.n_rc, p.temps, p.soc, rs * p.r0, rs * p.r, p.tau)
     sv = json.loads((ROOT / "results/ecm/summary.json").read_text())["train_mean"]["2rc_refined"]
     f = est.EKF(pa, tab, q, SC["soc0"] - SC["soc_error"], est.Tuning(sigma_v=round(1e-3 * sv, 4)))
@@ -325,9 +369,11 @@ def closed_loop(p, tab, ft, th, growth, limited):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     p, tab, ft, th = setup()
-    cfg = lim.LimitConfig()
+    cfg = limit_config()
+    up = json.loads((ROOT / "results/thermal/summary.json").read_text())["under_prediction"]
+    ratio = up["train"]["worst_peak_rise_ratio_measured_over_model"]
     growth, ageing, ox = oxford_growth()
-    summ = {"config": {k: v for k, v in cfg.__dict__.items() if k != "chg_c_rate"}, "ageing_oxford": ageing}
+    summ = {"config": {k: v for k, v in cfg.__dict__.items()}, "ageing_oxford": ageing}
 
     with Pool(4) as pool:
         g = [r for rr in pool.map(grid_job, [(growth, h, T) for h in GRID["soh"] for T in GRID["temp"]], chunksize=1) for r in rr]
@@ -343,14 +389,16 @@ def main():
                     "max_voltage_excess_mv_at_limit": round(max(r["excess_v_mv"] for r in nz), 3),
                     "max_soc_excess_pct_at_limit": round(max(r["excess_soc_pct"] for r in nz), 4),
                     "max_temp_excess_mk_at_limit": round(max(r["excess_t_mk"] for r in nz), 3),
+                    "max_charge_rate_excess_ma_at_limit": max(r["excess_charge_rate_ma"] for r in nz if r["direction"] == "charge"),
                     "limits_set_by_prediction": sum(r["binding"] != "current_rating" for r in g),
                     "of_those_violated_2pct_above": sum(r["violated_2pct_above"] for r in g if r["binding"] != "current_rating"),
                     "binding": dict(sorted(Counter(r["binding"] for r in g).items())),
+                    "binding_charge": dict(sorted(Counter(r["binding"] for r in g if r["direction"] == "charge").items())),
                     "predictive": over(nz, "excess_v_mv"),
                     "closed_form": over([r for r in g if r["closed_form_a"] > 0], "excess_v_mv_closed_form"),
                     "fresh_limits_on_aged_cell": over(aged, "excess_v_mv_fresh_cell")}
 
-    lh = long_horizon(p, tab, ft, th, growth)
+    lh = long_horizon(p, tab, ft, th, growth, ratio)
     write_csv(OUT / "limits_300s.csv", lh)
     tb = [r for r in lh if r["binding"] == "temperature"]
     summ["horizon_300s"] = {"n_limits": len(lh), "binding": dict(sorted(Counter(r["binding"] for r in lh).items())),
@@ -368,9 +416,21 @@ def main():
                  "worst_p99_abs_mv": max(r["p99_abs_mv"] for r in hz if r["horizon_s"] == h),
                  "by_temp_mv": {str(T): round(float(np.mean([r["rmse_mv"] for r in hz if r["horizon_s"] == h and r["temp_c"] == T])), 2)
                                 for T in data.LG_TEMPS}} for h in HORIZONS}
+    summ["charge_limit_25C"] = charge_map(tab, ft, th, growth)
     a0, s0 = closed_loop(p, tab, ft, th, growth, False)
     a1, s1 = closed_loop(p, tab, ft, th, growth, True)
     summ["closed_loop"] = {"scenario": SC, "without_limiter": s0, "with_limiter": s1}
+    # thermal model that is too cold: the plant heats up by the worst training ratio
+    hot = {f"margin_{m:g}C": closed_loop(p, tab, ft, th, growth, True, ratio, m)[1] for m in (0.0, cfg.t_margin)}
+    nolim = closed_loop(p, tab, ft, th, growth, False, ratio)[1]
+    keep = ("max_temp_c", "seconds_above_t_limit", "net_energy_delivered_wh", "bms_fault", "bms_fault_time_s")
+    summ["thermal_margin"] = {
+        "training_max_under_prediction_c": up["train"]["max_measured_minus_model_c"], "margin_used_c": cfg.t_margin,
+        "held_out_max_under_prediction_c": up["held_out"]["max_measured_minus_model_c"],
+        "hotter_plant_heating_ratio_from_training": ratio,
+        "closed_loop_hotter_plant": {**{k: {a: v[a] for a in keep} for k, v in hot.items()},
+                                     "without_limiter": {a: nolim[a] for a in keep}},
+        "single_300s_limit_on_hotter_plant_max_above_t_max_c": max(r["hotter_plant_above_t_max_c"] for r in lh)}
     with open(OUT / "summary.json", "w", newline="\n") as f:
         json.dump(summ, f, indent=1)
         f.write("\n")
@@ -379,6 +439,25 @@ def main():
 
 
 def plots(p, tab, ft, th, growth, cfg, ox, mp, a0, a1, s0):
+    fig, ax = plt.subplots(1, 3, figsize=(13, 3.7), sharey=True)
+    ss = np.linspace(0.05, 1.0, 120)
+    col = {"current_rating": "0.8", "charge_rate_curve": "#f5b7b1", "voltage": "#aed6f1", "soc": "#d5f5e3"}
+    for a, (soh, h) in zip(ax, ((1.0, 10), (0.8, 10), (0.8, 30))):
+        q, rs = tab.capacity(25) * soh, lim.resistance_scale(soh, growth)
+        L, L0 = (lim.Limiter(ft, th, c, q, rs) for c in (cfg, replace(cfg, chg_c_rate=())))
+        r = [L.limit(lim.CellState(float(s)), h, True) for s in ss]
+        for k in range(len(ss) - 1):
+            a.axvspan(100 * ss[k], 100 * ss[k + 1], color=col.get(lim.CONSTRAINT_NAMES[r[k][2]], "w"), lw=0)
+        a.plot(100 * ss, [L0.limit(lim.CellState(float(s)), h, True)[0] for s in ss], "k--", lw=1, label="voltage + rating only")
+        a.plot(100 * ss, [x[0] for x in r], "r", lw=1.5, label="with charge-rate curve")
+        a.set(xlabel="SOC [%]", title=f"{h} s charge limit, SOH {soh:g}, 25 °C")
+        a.grid(False)
+    ax[0].set_ylabel("A per cell")
+    from matplotlib.patches import Patch
+    ax[0].legend(handles=ax[0].lines[:2] + [Patch(color=v, label=k.replace("_", " ") + " binds") for k, v in col.items() if k != "soc"],
+                 fontsize=7, loc="lower left")
+    save(fig, OUT / "charge_limit_constraints.png")
+
     fig, ax = plt.subplots(1, 4, figsize=(15, 3.6))
     soc = np.linspace(0.05, 1.0, 58)
     for k, (T, col) in enumerate(((0, "#2471a3"), (10, "#17a589"), (25, "#d68910"), (40, "#c0392b"))):

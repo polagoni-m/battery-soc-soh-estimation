@@ -273,5 +273,15 @@
  "mean_square_current_10hz_over_1hz": {
   "mean": 1.009,
   "max": 1.065
+ },
+ "under_prediction": {
+  "train": {
+   "max_measured_minus_model_c": 0.852,
+   "worst_peak_rise_ratio_measured_over_model": 1.326
+  },
+  "held_out": {
+   "max_measured_minus_model_c": 0.779,
+   "worst_peak_rise_ratio_measured_over_model": 2.031
+  }
  }
 }

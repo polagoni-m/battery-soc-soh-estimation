@@ -116,6 +116,7 @@ def main():
 
     # ---- temperature validation (open loop)
     rows, traces = [], {}
+    under, ratio_pk = {"train": [], "held_out": []}, {"train": [], "held_out": []}
     for split, runs in (("train", train), ("held_out", test)):
         for r in runs:
             y = r["s"].temp
@@ -136,6 +137,8 @@ def main():
                          "peak_rise_meas_c": round(pk, 2), "peak_rise_1state_c": round(float(t1.max() - r["ta"]), 2),
                          "peak_rise_err_1state_c": round(float(t1.max() - y.max()), 2),
                          "peak_rise_err_2state_c": round(float(t2.max() - y.max()), 2)})
+            under[split].append(float(np.max(y - t1)))
+            ratio_pk[split].append(pk / float(t1.max() - r["ta"]))
             traces[(r["T"], r["c"])] = (r["s"].t, y, t1, t2)
     write_csv(OUT / "temperature_validation.csv", rows)
 
@@ -197,6 +200,10 @@ def main():
         "voltage_cycles_coupled_better_than_isothermal": f"{sum(cb)}/{len(cb)}",
         "table_docv_dt": {"soc_range": [0.1, 0.9], "pairs": ent, "fraction_of_soc_with_one_sign": round(same, 3)},
         "mean_square_current_10hz_over_1hz": {"mean": round(float(np.mean(ratio)), 3), "max": round(max(ratio), 3)}}
+    # inputs for the temperature margin of the limiter (training) and the check of it (held out)
+    summary["under_prediction"] = {k: {"max_measured_minus_model_c": round(max(under[k]), 3),
+                                       "worst_peak_rise_ratio_measured_over_model": round(max(ratio_pk[k]), 3)}
+                                   for k in under}
     summary["held_out"]["error_reduction_vs_constant_pct"] = round(
         100 * (1 - summary["held_out"]["mean_rmse_1state_c"] / summary["held_out"]["mean_rmse_const_c"]), 1)
     with open(OUT / "summary.json", "w", newline="\n") as f:
