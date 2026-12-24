@@ -18,18 +18,22 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import minimize_scalar
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from batt import data, ecm, ocv as ocvmod, thermal as thm  # noqa: E402
 from batt.estimators import FastTables  # noqa: E402
+from batt.pack import PackConfig  # noqa: E402
 from batt.plotting import plt, save  # noqa: E402
 
 OUT = ROOT / "results" / "thermal"
 ECM = ROOT / "results" / "ecm"
 TRAIN = ("Mixed1", "Mixed2")
 TEST = ("UDDS", "HWFET", "LA92", "US06")
+LABELS = {"c": "heat capacity C", "r": "resistance to ambient R", "cc": "core heat capacity Cc", "cs": "surface heat capacity Cs",
+          "rcs": "core-to-surface resistance Rcs", "rsa": "surface-to-ambient resistance Rsa"}
 
 
 def load_model():
@@ -90,8 +94,8 @@ def main():
     # ---- identifiability
     ident = {"one_state": thm.jackknife(thm.OneState, one, fr)}
     for v in ident["one_state"].values():
-        v["rel_ci95_pct"] = round(196.0 * v["se"] / v["estimate"], 1)
-        for k in ("estimate", "se", "loo_min", "loo_max"):
+        v["rel_ci95_pct"] = round(100.0 * v["t95"] * v["se"] / v["estimate"], 1)     # Student t, runs - 1
+        for k in ("estimate", "se", "t95", "loo_min", "loo_max"):
             v[k] = round(v[k], 3)
     fac = [0.5, 0.7, 0.85, 1.0, 1.2, 1.5, 2.0]
     prof = {}
@@ -113,6 +117,14 @@ def main():
         "max_surface_difference_c": max(float(f"{np.abs(thm.surface_temperature(x, fr[0][0], fr[0][2]) - ref).max():.1e}")
                                         for x in fam)}
     ident["profile_train_rmse_mk"] = prof
+
+    # ---- bare-cell constants of the simulated pack (batt/pack.py) against the same data
+    bare = PackConfig()
+    k45 = minimize_scalar(lambda lr: np.sum(np.concatenate(
+        [thm.surface_temperature(thm.OneState(bare.c_th, np.exp(lr)), q, ta) - y for q, y, ta in fr]) ** 2),
+        bounds=(np.log(0.1), np.log(100.0)), method="bounded")
+    alt = {"c_fixed_at_pack_value_r_refitted": thm.OneState(bare.c_th, float(np.exp(k45.x))),
+           "pack_c_and_r": thm.OneState(bare.c_th, bare.r_th)}
 
     # ---- temperature validation (open loop)
     rows, traces = [], {}
@@ -204,6 +216,15 @@ def main():
     summary["under_prediction"] = {k: {"max_measured_minus_model_c": round(max(under[k]), 3),
                                        "worst_peak_rise_ratio_measured_over_model": round(max(ratio_pk[k]), 3)}
                                    for k in under}
+    summary["bare_cell_constants"] = {
+        "pack_c_j_per_k": bare.c_th, "pack_r_k_per_w": bare.r_th,
+        "fitted_over_pack_c": round(one.c / bare.c_th, 2), "pack_over_fitted_r": round(bare.r_th / one.r, 2),
+        **{k: {"c_j_per_k": round(a.c, 2), "r_k_per_w": round(a.r, 3),
+               "train_rmse_c": round(rms(np.concatenate([thm.surface_temperature(a, q, ta) - y for q, y, ta in fr])), 3),
+               "held_out_mean_rmse_c": round(float(np.mean([rms(coupled(r, a)["temp"] - r["s"].temp) for r in test])), 3)}
+           for k, a in alt.items()}}
+    summary["under_prediction"]["held_out"]["cycles_above_training_ratio"] = sum(
+        x > max(ratio_pk["train"]) for x in ratio_pk["held_out"])
     summary["held_out"]["error_reduction_vs_constant_pct"] = round(
         100 * (1 - summary["held_out"]["mean_rmse_1state_c"] / summary["held_out"]["mean_rmse_const_c"]), 1)
     with open(OUT / "summary.json", "w", newline="\n") as f:
@@ -240,8 +261,8 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
     for x, key in zip(ax, ("one_state", "two_state")):
         for n, v in prof[key].items():
-            x.semilogx(fac, v, "o-", ms=3, label=n)
-        x.set(xlabel="parameter / best fit (others refitted)", title=key.replace("_", "-"))
+            x.semilogx(fac, v, "o-", ms=3, label=LABELS[n])
+        x.set(xlabel="parameter value / best fit (other parameters refitted)", title=key.replace("_", "-"))
         x.legend()
     ax[0].set_ylabel("training RMSE [mK]")
     save(fig, OUT / "identifiability_profile.png")

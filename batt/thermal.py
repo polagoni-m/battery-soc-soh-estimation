@@ -25,6 +25,7 @@ import numpy as np
 from scipy.linalg import expm
 from scipy.optimize import least_squares
 from scipy.signal import lfilter
+from scipy.stats import t as student_t
 
 from .ecm import EcmParams
 from .estimators import FastTables
@@ -204,7 +205,8 @@ def jackknife(cls, best, runs, dt: float = 1.0):
                    for k in range(len(runs))])
     n = len(runs)
     se = np.sqrt((n - 1) / n * np.sum((th - th.mean(0)) ** 2, axis=0))
-    return {nm: {"estimate": x0[j], "se": float(se[j]), "loo_min": float(th[:, j].min()),
+    return {nm: {"estimate": x0[j], "se": float(se[j]), "t95": float(student_t.ppf(0.975, n - 1)),
+                 "loo_min": float(th[:, j].min()),
                  "loo_max": float(th[:, j].max())} for j, nm in enumerate(cls.names)}
 
 

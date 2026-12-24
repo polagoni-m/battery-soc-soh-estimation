@@ -22,16 +22,18 @@
    "c": {
     "estimate": 118.736,
     "se": 3.733,
+    "t95": 2.365,
     "loo_min": 117.244,
     "loo_max": 120.947,
-    "rel_ci95_pct": 6.2
+    "rel_ci95_pct": 7.4
    },
    "r": {
     "estimate": 2.077,
     "se": 0.098,
+    "t95": 2.365,
     "loo_min": 2.014,
     "loo_max": 2.136,
-    "rel_ci95_pct": 9.3
+    "rel_ci95_pct": 11.2
    }
   },
   "profile_factor": [
@@ -281,7 +283,26 @@
   },
   "held_out": {
    "max_measured_minus_model_c": 0.779,
-   "worst_peak_rise_ratio_measured_over_model": 2.031
+   "worst_peak_rise_ratio_measured_over_model": 2.031,
+   "cycles_above_training_ratio": 8
+  }
+ },
+ "bare_cell_constants": {
+  "pack_c_j_per_k": 45.0,
+  "pack_r_k_per_w": 15.0,
+  "fitted_over_pack_c": 2.64,
+  "pack_over_fitted_r": 7.22,
+  "c_fixed_at_pack_value_r_refitted": {
+   "c_j_per_k": 45.0,
+   "r_k_per_w": 1.952,
+   "train_rmse_c": 0.317,
+   "held_out_mean_rmse_c": 0.287
+  },
+  "pack_c_and_r": {
+   "c_j_per_k": 45.0,
+   "r_k_per_w": 15.0,
+   "train_rmse_c": 4.135,
+   "held_out_mean_rmse_c": 3.997
   }
  }
 }

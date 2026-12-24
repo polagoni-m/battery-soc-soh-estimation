@@ -145,6 +145,12 @@ def test_coupled_heating_lowers_cold_resistance(model):
 
 def test_committed_thermal_summary_is_consistent():
     s = json.loads((ROOT / "results/thermal/summary.json").read_text())
+    p = thm.load_params(ROOT / "results/thermal/thermal_params.json")
+    f, g = s["fit"]["one_state"], s["fit"]["two_state"]
+    assert (round(p["one_state"].c, 2), round(p["one_state"].r, 3)) == (f["c_j_per_k"], f["r_k_per_w"])
+    assert round(p["one_state"].c * p["one_state"].r, 1) == f["tau_s"]
+    assert [round(getattr(p["two_state"], n), d) for n, d in (("cc", 2), ("cs", 2), ("rcs", 3), ("rsa", 3))] == \
+        [g[k] for k in ("cc_j_per_k", "cs_j_per_k", "rcs_k_per_w", "rsa_k_per_w")]
     h = s["held_out"]
     assert h["n_cycles"] == 15 and h["cycles_better_than_constant"] == 15
     e = json.loads((ROOT / "results/ecm/summary.json").read_text())
