@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 STEPS = [["scripts/run_ecm.py"], ["scripts/run_thermal.py"], ["scripts/run_plating.py"],
          ["scripts/gen_c_tables.py"], ["scripts/run_soc.py"], ["scripts/run_thermal_soc.py"],
          ["scripts/run_soh.py"], ["scripts/run_bms.py"], ["scripts/run_limits.py"],
-         ["scripts/run_c_b2b.py", "--full"], ["scripts/run_c_b2b.py"], ["scripts/run_pybamm.py"],
+         ["scripts/run_c_b2b.py", "--full"], ["scripts/run_c_b2b.py"], ["scripts/run_c_thermal_b2b.py", "--full"],
+         ["scripts/run_fmu.py", "--full"], ["scripts/run_pybamm.py"],
          ["scripts/export_matlab_refs.py"]]
 
 for step in STEPS:

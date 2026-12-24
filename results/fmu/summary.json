@@ -1,0 +1,103 @@
+{
+ "fmu": "BatteryCell2RCThermal.fmu",
+ "fmi_version": "2.0",
+ "type": "co-simulation",
+ "platform": "linux64",
+ "fmpy_version": "0.3.32",
+ "fmpy_validation_problems": [],
+ "cases": [
+  {
+   "case": "us06_25C_snippet_step_1s",
+   "steps": 1200,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "us06_25C_snippet_step_0.1s",
+   "steps": 1200,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "us06_25C_snippet_step_10s",
+   "steps": 1200,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_0C_fresh",
+   "steps": 3381,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_0C_aged_soh0.8",
+   "steps": 3381,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_10C_fresh",
+   "steps": 3872,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_10C_aged_soh0.8",
+   "steps": 3872,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_25C_fresh",
+   "steps": 4016,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_25C_aged_soh0.8",
+   "steps": 4016,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_40C_fresh",
+   "steps": 3996,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  },
+  {
+   "case": "US06_40C_aged_soh0.8",
+   "steps": 3996,
+   "max_abs_diff_voltage": 0.0,
+   "max_abs_diff_soc": 0.0,
+   "max_abs_diff_temperature": 0.0,
+   "max_abs_diff_heat": 0.0
+  }
+ ],
+ "total_steps": 34130,
+ "max_abs_diff_voltage": 0.0,
+ "max_abs_diff_soc": 0.0,
+ "max_abs_diff_temperature": 0.0,
+ "max_abs_diff_heat": 0.0
+}

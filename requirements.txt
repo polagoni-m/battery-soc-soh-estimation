@@ -3,3 +3,4 @@ scipy==1.18.1
 matplotlib==3.11.2
 pytest==9.2.0
 pybamm==26.12.1.0
+fmpy==0.3.32

@@ -1,0 +1,36 @@
+{
+ "fmuCheck": {
+  "version": "2.0.4",
+  "exit_code": 0,
+  "rows": 1200,
+  "warnings_and_errors_logged": 0,
+  "max_abs_diff_vs_python": {
+   "soc": 0.0,
+   "temperature": 0.0,
+   "heat": 0.0,
+   "voltage": 0.0
+  },
+  "checker_summary": [
+   "0 Warning(s)",
+   "0 Error(s)"
+  ],
+  "voltage_read": "after the step, previous input"
+ },
+ "fmusim": {
+  "version": "fmusim 0.18.0",
+  "exit_code": 0,
+  "rows": 1200,
+  "warnings_and_errors_logged": 0,
+  "max_abs_diff_vs_python": {
+   "soc": 0.0,
+   "temperature": 0.0,
+   "heat": 0.0,
+   "voltage": 0.0
+  },
+  "voltage_read": "after the step, previous input"
+ },
+ "fmusim_validate": {
+  "exit_code": 0,
+  "output": "[PASS] ZIP archive\n    [PASS] modelDescription.xml (schema)\n    [PASS] modelDescription.xml (semantic)"
+ }
+}
