@@ -56,6 +56,25 @@ int main(void)
     CHECK(limit_current(&lc, &s, 25.0, 10.0, true).binding == LIM_CHARGE_RATE);
     lc.chg_c_rate = NULL;
     CHECK(limit_current(&lc, &s, 25.0, 10.0, true).binding == LIM_RATING);
+    /* charging an aged cell below the discharge SOC floor (5 %), and discharging near full SOC */
+    limit_default_config(&lc);
+    cc.q_ah = 0.7 * 2.78;
+    cc.r_scale = 2.1;
+    for (int k = 0; k <= 5; k++) {
+        cell_init(&s, &cc, 0.01 * k, 25.0);
+        limit_t y = limit_current(&lc, &s, 25.0, 30.0, true);
+        CHECK(y.current > 4.0 && y.binding != LIM_SOC);
+        cell_init(&s, &cc, 1.0 - 0.002 * k, 25.0);
+        CHECK(limit_current(&lc, &s, 25.0, 30.0, false).current > 5.0);
+    }
+    /* 300 s hold: ends at t_max minus the 0.9 degC margin */
+    cell_default_config(&cc, 2.78);
+    cell_init(&s, &cc, 0.8, 45.0);
+    limit_t yt = limit_current(&lc, &s, 45.0, 300.0, false);
+    for (int k = 0; k < 300; k++) { cell_step(&s, yt.current, 45.0, 1.0); }
+    CHECK(yt.binding == LIM_TEMPERATURE && fabs(s.temp - 54.1) < 1e-3);
+    cell_init(&s, &cc, 0.6, 25.0);
+    lc.chg_c_rate = NULL;
     s.temp = 0.0;
     CHECK(limit_current(&lc, &s, 0.0, 10.0, true).current == 0.0);
     s.temp = 56.0;

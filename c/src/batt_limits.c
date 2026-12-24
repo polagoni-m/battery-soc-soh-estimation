@@ -35,10 +35,10 @@ static double charge_rate_cap(const double *curve, int n, double soc)
     return curve[k] + (s - k) * (curve[k + 1] - curve[k]);
 }
 
-/* Hold current i over n steps; returns the violated constraint and the lowest voltage. */
-static int predict(const limit_config_t *c, cell_sim_t s, double t_amb, double i, int n, double *lowest)
+/* Hold current i over n steps; returns the violated constraint and the lowest voltage. chg selects
+ * the set of limits: the sign of i cannot tell the direction of a zero-current request. */
+static int predict(const limit_config_t *c, cell_sim_t s, double t_amb, double i, bool chg, int n, double *lowest)
 {
-    bool chg = i < 0.0;
     double lo = 1e9;
     int why = LIM_NONE;
     for (int k = 0; k <= n; k++) {
@@ -63,20 +63,20 @@ limit_t limit_current(const limit_config_t *c, const cell_sim_t *x, double t_amb
     double sg = charge ? -1.0 : 1.0;
     int n = (int)(horizon / c->dt + 0.5);
     double cap = rating(c, x->temp, charge), v;
-    int why = predict(c, *x, t_amb, sg * cap, n, &v);
+    int why = predict(c, *x, t_amb, sg * cap, charge, n, &v);
     if (why == LIM_NONE) {
         y.current = cap; y.power = cap * v; y.binding = LIM_RATING;
         return y;
     }
     double good = 0.0, bad = cap, v_good;
-    int w = predict(c, *x, t_amb, 0.0, n, &v_good);
+    int w = predict(c, *x, t_amb, 0.0, charge, n, &v_good);
     if (w != LIM_NONE) {
         y.current = 0.0; y.power = 0.0; y.binding = w;
         return y;
     }
     for (int k = 0; k < c->n_bisect; k++) {
         double mid = 0.5 * (good + bad);
-        w = predict(c, *x, t_amb, sg * mid, n, &v);
+        w = predict(c, *x, t_amb, sg * mid, charge, n, &v);
         if (w == LIM_NONE) { good = mid; v_good = v; } else { bad = mid; why = w; }
     }
     y.current = good; y.power = good * v_good; y.binding = why;

@@ -83,13 +83,15 @@ class Limiter:
         self.q_ah, self.rs = float(q_ah), float(r_scale)
         self.at, self.bt = th.discrete(self.cfg.dt)
 
-    def predict(self, x: CellState, i: float, horizon: float):
-        """Hold current i over the horizon. Returns (violated constraint or NONE, lowest voltage)."""
+    def predict(self, x: CellState, i: float, horizon: float, charge: bool):
+        """Hold current i over the horizon. Returns (violated constraint or NONE, lowest voltage).
+
+        charge selects the set of limits. It is passed explicitly because the sign of i cannot tell
+        the direction of a zero-current request."""
         c, dt, tab = self.cfg, self.cfg.dt, self.tab
         n = int(horizon / dt + 0.5)
         soc, v1, v2, temp = x.soc, x.v1, x.v2, x.temp
         lo = 1e9
-        chg = i < 0.0
         for k in range(n + 1):
             s = 0.0 if soc < 0.0 else (1.0 if soc > 1.0 else soc)
             r0, r, tau = tab.params(s, temp)
@@ -98,13 +100,13 @@ class Limiter:
             v = tab.ocv_and_slope(s, temp)[0] - r0 * i - (v1 + v2)
             if v < lo:
                 lo = v
-            if (v > c.v_max) if chg else (v < c.v_min):
+            if (v > c.v_max) if charge else (v < c.v_min):
                 return VOLTAGE, lo
-            if (soc > c.soc_max) if chg else (soc < c.soc_min):
+            if (soc > c.soc_max) if charge else (soc < c.soc_min):
                 return SOC, lo
             if temp > c.t_max - c.t_margin:
                 return TEMPERATURE, lo
-            if chg and c.chg_c_rate and -i > self.q_ah * charge_rate_cap(c.chg_c_rate, soc):
+            if charge and c.chg_c_rate and -i > self.q_ah * charge_rate_cap(c.chg_c_rate, soc):
                 return PLATING, lo
             if k == n:
                 break
@@ -123,17 +125,17 @@ class Limiter:
         at every instant of the pulse."""
         sg = -1.0 if charge else 1.0
         cap = rating(self.cfg, x.temp, charge)
-        why, lo = self.predict(x, sg * cap, horizon)
+        why, lo = self.predict(x, sg * cap, horizon, charge)
         if why == NONE:
             return cap, cap * lo, RATING
         bad, good, v_good = cap, 0.0, 0.0
-        w0, v0 = self.predict(x, 0.0 * sg, horizon)
+        w0, v0 = self.predict(x, 0.0, horizon, charge)
         if w0 != NONE:
             return 0.0, 0.0, w0
         v_good = v0
         for _ in range(self.cfg.n_bisect):
             mid = 0.5 * (good + bad)
-            w, v = self.predict(x, sg * mid, horizon)
+            w, v = self.predict(x, sg * mid, horizon, charge)
             if w == NONE:
                 good, v_good = mid, v
             else:
