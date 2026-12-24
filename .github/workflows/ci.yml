@@ -16,9 +16,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: Build C99 code (gcc, -Werror) and run C unit tests
         run: make -C c all test
-      - name: Regenerate C tables and check they match the committed header
+      - name: Regenerate C tables and check they match the committed headers
         run: |
           python scripts/gen_c_tables.py
-          git diff --exit-code c/include/cell_tables.h
-      - name: pytest (model, filters, SOH, BMS, C vs Python back-to-back, committed results, README numbers)
+          git diff --exit-code c/include/cell_tables.h c/include/thermal_params.h
+      - name: pytest (model, filters, SOH, BMS, C and FMU vs Python back-to-back, committed results, README numbers)
         run: python -m pytest -q

@@ -1,0 +1,299 @@
+{
+ "plant": {
+  "cases": [
+   {
+    "case": "us06_25C_snippet",
+    "steps": 1200,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 75.1
+   },
+   {
+    "case": "UDDS_0C_soh1",
+    "steps": 14044,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 68.1
+   },
+   {
+    "case": "UDDS_0C_soh0.8",
+    "steps": 14044,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 70.1
+   },
+   {
+    "case": "HWFET_0C_soh1",
+    "steps": 4968,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 69.6
+   },
+   {
+    "case": "HWFET_0C_soh0.8",
+    "steps": 4968,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 88.3
+   },
+   {
+    "case": "LA92_0C_soh1",
+    "steps": 8167,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 66.4
+   },
+   {
+    "case": "LA92_0C_soh0.8",
+    "steps": 8167,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 69.7
+   },
+   {
+    "case": "US06_0C_soh1",
+    "steps": 3381,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 68.7
+   },
+   {
+    "case": "US06_0C_soh0.8",
+    "steps": 3381,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 68.6
+   },
+   {
+    "case": "UDDS_10C_soh1",
+    "steps": 14892,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 69.2
+   },
+   {
+    "case": "UDDS_10C_soh0.8",
+    "steps": 14892,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 72.1
+   },
+   {
+    "case": "HWFET_10C_soh1",
+    "steps": 5288,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 68.9
+   },
+   {
+    "case": "HWFET_10C_soh0.8",
+    "steps": 5288,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 88.3
+   },
+   {
+    "case": "LA92_10C_soh1",
+    "steps": 9083,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 74.2
+   },
+   {
+    "case": "LA92_10C_soh0.8",
+    "steps": 9083,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 81.2
+   },
+   {
+    "case": "US06_10C_soh1",
+    "steps": 3872,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 125.8
+   },
+   {
+    "case": "US06_10C_soh0.8",
+    "steps": 3872,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 99.3
+   },
+   {
+    "case": "UDDS_25C_soh1",
+    "steps": 15966,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 69.7
+   },
+   {
+    "case": "UDDS_25C_soh0.8",
+    "steps": 15966,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 72.2
+   },
+   {
+    "case": "LA92_25C_soh1",
+    "steps": 10084,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 71.2
+   },
+   {
+    "case": "LA92_25C_soh0.8",
+    "steps": 10084,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 75.4
+   },
+   {
+    "case": "US06_25C_soh1",
+    "steps": 4016,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 76.6
+   },
+   {
+    "case": "US06_25C_soh0.8",
+    "steps": 4016,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 84.7
+   },
+   {
+    "case": "UDDS_40C_soh1",
+    "steps": 15897,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 76.5
+   },
+   {
+    "case": "UDDS_40C_soh0.8",
+    "steps": 15897,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 74.1
+   },
+   {
+    "case": "HWFET_40C_soh1",
+    "steps": 5591,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 107.1
+   },
+   {
+    "case": "HWFET_40C_soh0.8",
+    "steps": 5591,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 125.0
+   },
+   {
+    "case": "LA92_40C_soh1",
+    "steps": 9875,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 103.3
+   },
+   {
+    "case": "LA92_40C_soh0.8",
+    "steps": 9875,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 103.0
+   },
+   {
+    "case": "US06_40C_soh1",
+    "steps": 3996,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 100.9
+   },
+   {
+    "case": "US06_40C_soh0.8",
+    "steps": 3996,
+    "max_abs_diff_v": 0.0,
+    "max_abs_diff_soc": 0.0,
+    "max_abs_diff_temp_c": 0.0,
+    "max_abs_diff_heat_w": 0.0,
+    "c_ns_per_step": 381.8
+   }
+  ],
+  "total_steps": 259440,
+  "max_abs_diff_v": 0.0,
+  "max_abs_diff_soc": 0.0,
+  "max_abs_diff_temp_c": 0.0,
+  "max_abs_diff_heat_w": 0.0,
+  "c_ns_per_step_median": 75.1
+ },
+ "limits": {
+  "states": 2016,
+  "max_abs_diff_current_a": 0.0,
+  "max_abs_diff_power_w": 0.0,
+  "binding_mismatches": 0,
+  "c_us_per_limit_mean": 22.8
+ },
+ "timing": "host PC (x86-64), gcc -O2"
+}
