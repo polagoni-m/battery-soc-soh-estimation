@@ -227,14 +227,19 @@ $$
   at 0.1 s (identification) and 1 s (filters) without step-size error.
 - **Bias-augmented EKF over a larger process noise**, because a constant current offset is a
   deterministic error that a white-noise model cannot remove.
-- **One thermal state over two**, because the second changes the held-out error by far less than the
-  sensor step and cannot be identified from the surface.
+- **One thermal state over two**, because the second lowers the *training* RMSE by 0.003 °C, far less than the
+  sensor step, and its parameters cannot be identified from the surface. The held-out result was not the criterion.
 - **Dissipation as heat source, no entropic term**, because the OCV tables at the four temperatures imply
   dOCV/dT of inconsistent sign: they are separate slow tests, each normalised by its own capacity.
 - **Temperature margin from training error over held-out error**, so the held-out cycles stay a check. It
-  covers model error; the 50-55 °C derating with a measured temperature covers the rest.
+  covers the model error of single cycles, not a plant that heats up faster by a constant factor; the 50-55 °C
+  derating with a measured temperature covers that in closed loop.
+- **Direction passed to the limiter's prediction, not read from the current's sign**, because a zero-current
+  check inside a charge request must be judged by the charge limits. A cell below the 5 % discharge floor can
+  still be charged.
 - **Self-consistent charge-rate curve over reading rates off constant-current runs**, because the
-  latter lets the electrode go below 0 V when the charge follows it.
+  latter lets the electrode go below 0 V when the charge follows it. The curve keeps 5 mV, which is more than the
+  effect of the mesh (0.33 mV) and of the 10 s current profile.
 - **DFN over SPMe for the anode potential**, because they disagree near the threshold.
 - **Python as the single reference**, with C and Simulink compared to it sample by sample, over
   separate implementations validated only against data; differences then point at the port, not
@@ -257,8 +262,10 @@ $$
   circuit and faults are simulated; there is no functional-safety analysis.
 - Temperature above about 41 °C is outside the data: resistances are held at their 40 °C values and the
   thermal model is extrapolated. Rises in the data stay below 5 °C.
-- The thermal R and C are effective values of an instrumented cell in its rig. A sensor that reads
-  low would bias both, and the data cannot show it.
+- The thermal R and C are effective values of an instrumented cell in its rig: C = 118.74 J/K is 2.64 times and
+  R = 2.077 K/W about 1/7 of the bare-cell values in `batt/pack.py` (45 J/K, 15 K/W). Clamps, leads, airflow or
+  a sensor that reads low could each cause this, and the data cannot tell which. C fixed at 45 J/K gives 0.287 °C
+  held-out RMSE instead of 0.205 °C. Closed-loop and 300 s temperatures belong to that rig; a bare cell heats faster.
 - Grid, ageing and closed-loop checks of the limits use the limiter's own equations as the plant; the
   measured checks are the HPPC pulses (used in stage-1 identification) and the held-out cycles.
 - Resistance growth and the charge-rate curve come from other cells.
@@ -268,8 +275,11 @@ $$
 ## Where the numbers come from
 
 Run `python scripts/run_all.py` after `python scripts/fetch_data.py` to regenerate everything except
-the Simulink file. [`tests/test_readme_numbers.py`](../tests/test_readme_numbers.py) checks the
-README numbers against these files.
+the Simulink file. [`tests/test_readme_numbers.py`](../tests/test_readme_numbers.py) (sections 1-7) and
+[`tests/test_readme_thermal.py`](../tests/test_readme_thermal.py) (sections 8-12) check the README numbers against
+these files; run times are checked to within a factor of 10, because they depend on the machine and its load.
+`results/fmu/external_checks.json` is written by `run_fmu.py --external`, which needs the two FMI tools
+(`FMUCHECK` and `FMUSIM` point to them) and is not part of `run_all.py`.
 
 | Result | Script | Output file |
 |---|---|---|

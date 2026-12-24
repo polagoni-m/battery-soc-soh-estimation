@@ -9,4 +9,9 @@ licensed **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/). Changes m
 - `lg_hg2_us06_25C_1hz_head.csv`: the first 1200 s of the 25 °C US06 test, bin-averaged to 1 Hz,
   current sign flipped (discharge positive).
 
+Other tables in this repository are derived from the same data and carry the same licence: `results/ecm/`
+(OCV and 1RC/2RC parameter tables), `c/include/cell_tables.h`, the constants and per-cycle tables in
+`results/thermal/`, `results/limits/measured_pulses.csv` (peak current, duration and end voltage per HPPC
+pulse) and `results/limits/horizon_prediction.csv`.
+
 The original data is not redistributed here; `scripts/fetch_data.py` downloads it.

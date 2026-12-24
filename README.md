@@ -308,12 +308,18 @@ temperature is not logged).
 - It under-predicts the peak: mean peak-rise error -0.359 °C (mean absolute 0.379 °C), mostly at the
   end of discharge. That is the unsafe direction for a temperature limit; section 10 shows how the
   limiter handles it.
-- Fitted values: C = 118.74 J/K (95 % interval ±6.2 %), R = 2.077 K/W (±9.3 %), time constant 246.6 s;
-  intervals from leave-one-run-out refits. They describe the instrumented cell in its test rig.
-- **Two states are not worth it here.** The gain is 0.005 °C, far below the sensor step, and surface
-  data cannot fix the split: the heat-to-surface response has three coefficients for four parameters, so
-  core-to-surface resistances from 0.76 to 7.01 K/W give the same surface temperature to 1e-12 °C.
-  The one-state model is used everywhere, and no core temperature is reported.
+- Fitted values: C = 118.74 J/K (95 % interval ±7.4 %), R = 2.077 K/W (±11.2 %), time constant 246.6 s;
+  t-intervals from 8 leave-one-run-out refits.
+- **These are constants of the test rig, not of a bare 18650.** C is 2.64 times and R about 1/7 of the
+  bare-cell values assumed in `batt/pack.py` (45 J/K, 15 K/W). Possible causes are clamps and leads that add
+  heat capacity, forced airflow, and a sensor with poor contact that reads low; the data cannot separate them. It
+  does prefer the fitted values: with C fixed at 45 J/K and R refitted (1.952 K/W) the held-out RMSE is 0.287 °C, and
+  with both `pack.py` values 3.997 °C. The temperatures in section 10 therefore apply to a cell in that rig; a
+  bare cell heats faster, and section 10 includes that case.
+- **One state is used, from the training data and identifiability.** The second state lowers the training RMSE
+  from 0.208 to 0.205 °C, far below the sensor step, and surface data cannot fix the split: the heat-to-surface
+  response has three coefficients for four parameters, so core-to-surface resistances from 0.76 to 7.01 K/W give
+  the same surface temperature to 1e-12 °C. The held-out gain, 0.005 °C, agrees. No core temperature is reported.
 - Entropic heat is left out: the dOCV/dT implied by the per-temperature OCV tables changes sign
   between temperature pairs (mean -1.14 mV/K for 10-25 °C, +0.72 mV/K for 25-40 °C), so this data does
   not support a coefficient.
@@ -367,7 +373,7 @@ Ageing enters as less capacity and more resistance.
 
 *Simulated: 85 % SOH cell at 40 °C ambient, 18 A for 40 s in every minute. Without the limiter the cell
 reaches 59.02 °C and trips the BMS under-voltage fault at 562.1 s after 5.52 Wh; with it the cell stays at
-or below 52.4 °C, never trips, and delivers 6.27 Wh.*
+or below 52.4 °C, never trips, and delivers 6.28 Wh. Thermal constants of the test rig (section 8).*
 
 **Against measured pulses.** The LG HPPC test applies about 10 s pulses and cuts or current-limits them
 at 2.8 V and 4.2 V, which gives a measured yes/no answer for a 10 s limit. HPPC pulses are **not held
@@ -391,28 +397,37 @@ too low a voltage and the limit is conservative).
 **Held-out drive cycles.** From the EKF state, terminal voltage 2, 10 and 30 s ahead is predicted with
 12.19, 12.58 and 13.93 mV mean RMSE (15 held-out cycles, future current known).
 
-**Check on the simulated plant** (same equations, 0.1 s step; 4158 limits over 11 SOC, 7 temperatures,
-3 ages, 3 load histories):
+**Check on the simulated plant** (same equations, 0.1 s step; 5670 limits over 15 SOC from 0 to 97 %,
+7 temperatures, 3 ages, 3 load histories):
 
 | | result |
 |---|---|
 | largest voltage excess when holding the limit | 1.362 mV; no SOC, temperature or charge-rate violation |
-| limits set by a prediction (the rest are the current rating) | 2298; all 2298 violate a constraint 2 % above |
-| one-shot formula with frozen parameters instead of bisection | 386 of 4059 exceed the voltage limit by more than 1 mV, up to 82.4 mV |
-| fresh-cell limits applied to aged cells | 692 of 2706 exceed it by more than 1 mV, up to 856.5 mV |
+| limits set by a prediction (the rest are the current rating) | 3213; all 3213 violate a constraint 2 % above |
+| brute-force current scan with separately written constraint checks | 1296 of 1296 limits agree within one scan step (1/200 of the rating) |
+| one-shot formula with frozen parameters instead of bisection | 386 of 4779 exceed the voltage limit by more than 1 mV, up to 82.4 mV |
+| fresh-cell limits applied to aged cells | 682 of 3186 exceed it by more than 1 mV, up to 856.5 mV |
 
 **Temperature margin.** The thermal model reads low by at most 0.852 °C on the *training* cycles, so
 the limiter subtracts 0.9 °C from 55 °C; on the held-out cycles the largest shortfall is 0.779 °C. As a
-harder test, the plant is made to heat up 1.326 times as much as the model, the worst peak-rise ratio on the
-training cycles:
+harder test, the plant is made to heat up faster than the limiter's model expects:
 
-- In closed loop the limiter still holds the cell to 52.82 °C, against an over-temperature trip at 328.3 s
-  without it. The result is the same with no margin: the measured temperature is fed back every
-  second and the rating is derated from 50 °C, and that is what protects the cell.
-- A single limit held for 300 s on that hotter plant ends up to 3.7 °C above 55 °C. The margin does not
-  cover a long open-loop hold; the limit has to be recomputed.
+| Plant | over-temperature trip without limiter | peak with limiter | single 300 s limit ends above 55 °C by up to |
+|---|---|---|---|
+| 1.326 times the heating (worst peak-rise ratio on training cycles) | 328.3 s | 52.83 °C | 3.7 °C |
+| 2.031 times (worst held-out ratio, UDDS at 40 °C) | 198.8 s | 53.16 °C | 13.6 °C |
+| bare-cell constants of `batt/pack.py` | 121.8 s | 54.01 °C | 37.7 °C |
+
+- **In closed loop the limiter keeps all three plants below 55 °C.** The result is the same with no margin: the
+  measured temperature is fed back every second and the rating is derated from 50 °C, and that is what
+  protects the cell.
+- **The margin does not cover a long open-loop hold** on a plant that heats faster than the model. Such a
+  limit has to be recomputed as the measured temperature moves; applied once, it is not safe on these plants.
+- 8 of 15 held-out cycles exceed the training ratio of 1.326. Those are cycles with small measured rises
+  (0.63-2.31 °C), where a few tenths of a degree make a large ratio. The margin was not changed after seeing
+  them, so the held-out cycles remain a check.
 - Within 30 s the temperature prediction never sets the limit, because the thermal time constant is
-  246.6 s. For a 300 s hold it sets 16 of 24 limits, exact to 3.2 mK.
+  246.6 s. For a 300 s hold it sets 16 of 24 limits, which end at 54.1 °C (55 °C less the margin) to within 3.2 mK.
 
 **Ageing.** 517 Oxford checkpoints give R/R_fresh = 1 + 3.62 (1 - SOH) for the 1C apparent resistance
 (leave-one-cell-out error 0.086). Those are 740 mAh pouch cells of another chemistry aged at 40 °C, so
@@ -427,17 +442,22 @@ Lithium plating becomes possible when the negative electrode falls below 0 V aga
 Doyle-Fuller-Newman model (PyBaMM, **Chen2020 parameters: the LG M50, a different cell from the
 HG2**, isothermal 25 °C) gives the charge rate at which that happens at each SOC.
 
-- Constant-current charging reaches 0 V at 58.5 % SOC at 1C and at 28.3 % SOC at 1.5C; at 0.4C it stays above.
-- Reading the limit off those runs is not safe: a charge that follows it reaches -23.5 mV, because the
-  electrode arrives more polarised. The curve is lowered until charges started at 0, 20, 40, 60 and
-  80 % SOC all stay above 0 V. Following it takes 41.3 min from 0 to 80 % (constant 1C: 48 min and
-  -33.3 mV).
-- Doubling or tripling the mesh moves the potential by at most 0.3 mV and the 1C crossing by 0.0003 SOC.
-  SPMe differs from DFN by up to 43.69 mV and puts the 1C crossing at 63.9 % SOC, so DFN is used.
+- Constant-current charging reaches 0 V at 54.6 % SOC at 1C and at 26.0 % SOC at 1.5C; at 0.4C it stays above.
+- Reading the limit off those runs is not safe: a charge that follows it reaches -26.9 mV, because the
+  electrode arrives more polarised. The curve is lowered iteratively until charges started at 0, 20, 40 and
+  60 % SOC keep 5 mV in hand. Checked afterwards with a start at 80 % SOC, a 2 s current profile and a doubled
+  mesh, the lowest potential is 4.6 mV.
+- Following the curve takes 45.2 min from 0 to 80 %. Constant 1C takes 48 min and reaches -40.5 mV.
+- These runs end at a set SOC, with the upper voltage cut-off raised from 4.2 to 4.6 V to follow the potential
+  further. At the stock 4.2 V, constant 1C ends at 68.0 % SOC with a minimum of -18.7 mV. A charge that follows the
+  curve from empty reaches 4.2 V at 79.5 % SOC; beyond that the voltage limit has to take over on this cell.
+- SOC and C-rate refer to the 5.1532 Ah the parameter set holds between its voltage limits, not the nominal 5 Ah.
+- Doubling or tripling the mesh moves the potential by at most 0.33 mV and the 1C crossing by 0.0002 SOC.
+  SPMe differs from DFN by up to 44.22 mV and puts the 1C crossing at 61.1 % SOC, so DFN is used.
 
-The curve is part of the limiter. On the HG2 model at 25 °C it sets the 10 s charge limit from 11 % SOC
+The curve is part of the limiter. On the HG2 model at 25 °C it sets the 10 s charge limit from 9 % SOC
 upwards on a fresh cell; below that the 6 A rating does, and the voltage limit only takes over at 99 %
-SOC on an aged cell. At 50 % SOC it cuts the limit from 6 A to 2.93 A.
+SOC on an aged cell. At 50 % SOC it cuts the limit from 6 A to 2.66 A.
 
 ![Which constraint sets the charge limit](results/limits/charge_limit_constraints.png)
 
@@ -448,15 +468,15 @@ separate rule.
 ### 12. Real-time artefacts: C99 and FMU
 
 - **C99**: `batt_thermal.c` (coupled cell) and `batt_limits.c` (limiter), same rules as section 5. Against
-  Python the difference is 0.0 on 259440 plant steps (15 held-out cycles, fresh and aged) and on 2016
-  limits, with 0 binding-constraint mismatches. One plant step takes 75.1 ns and one limit 22.8 us on
-  average on the host PC (not a microcontroller figure).
+  Python the difference is 0.0 on 259440 plant steps (15 held-out cycles, fresh and aged) and on 4176
+  limits (0-97 % SOC, 70-100 % SOH, 15 of them set by the temperature limit), with 0 binding-constraint
+  mismatches. One plant step takes 71.7 ns and one limit 11.19 us on average on the host PC (not a microcontroller figure).
 - **FMU**: `scripts/build_fmu.py` packs the same C code as an FMI 2.0 co-simulation unit (Linux x86-64) with
   current and ambient temperature as inputs and voltage, SOC, temperature and heat as outputs. FMPy
   reports 0 problems; over 34130 steps (1200 s snippet at 0.1, 1 and 10 s communication steps, US06 at four
   temperatures, fresh and aged) all outputs equal the Python reference (difference 0.0).
 - Two tools from the FMI project load the same FMU independently: the FMU Compliance Checker 2.0.4
-  (0 warnings, 0 errors) and fmusim 0.18.0; both reproduce the Python outputs at all 1200 points.
+  (0 warnings, 0 errors) and fmusim 0.18.0; both reproduce the Python outputs at all 1199 points.
 
 ## Design decisions and trade-offs
 
@@ -470,9 +490,10 @@ separate rule.
 - **Filter noise from training residuals**, not tuned on the test cycles.
 - **Python is the reference; C and Simulink are checked against it to machine precision**, so the
   C port and the model can be trusted to compute the same thing, on the host PC.
-- **One thermal state, not two**: the second state gains 0.005 °C and cannot be identified from surface data.
+- **One thermal state, not two**: the second state lowers the training RMSE by 0.003 °C and cannot be identified
+  from surface data.
 - **Limits by bisection on the full model**, because the one-shot formula with frozen parameters exceeds
-  the voltage limit in 386 of 4059 cases; the bisection has a fixed upper bound on its work.
+  the voltage limit in 386 of 4779 cases; the bisection has a fixed upper bound on its work.
 - **Leave-one-cell-out** for every SOH model, including the population prior for EOL.
 
 ## Scope and limitations
@@ -488,7 +509,8 @@ separate rule.
 - Thermal model: compared with one surface sensor on one cell per temperature, rises up to 4.52 °C and
   temperatures up to 40.8 °C. The limit and closed-loop results above about 41 °C are extrapolation, with
   resistances held at their 40 °C values. Core temperature is not observable in this data. The
-  effective C and R belong to that test rig; a pack has other cooling.
+  effective C and R belong to that test rig, and so do the closed-loop and 300 s temperatures; a bare cell
+  heats faster and a pack has other cooling.
 - Limits: compared with measured HPPC pulses (not held out) for a fresh cell. The grid, the ageing cases,
   the temperature limit and the closed loop are simulation with the limiter's own model equations.
   The envelope values are illustrative, not from a cell datasheet.
@@ -520,5 +542,7 @@ separate rule.
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Data derivatives: CC BY 4.0 (`data/derived/`) and ODbL 1.0
-(`results/soh/` tables), as described above.
+Code: MIT (see `LICENSE`). Derivatives of the LG HG2 data: CC BY 4.0, namely `data/derived/`, the OCV and
+parameter tables and other files in `results/ecm/`, the tables generated from them (`c/include/cell_tables.h`),
+the identified constants and per-cycle tables in `results/thermal/`, and `results/limits/measured_pulses.csv` and
+`horizon_prediction.csv`. Derivatives of the Oxford data: ODbL 1.0 (`results/soh/` tables). Sources as described above.
