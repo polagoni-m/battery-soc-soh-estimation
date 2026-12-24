@@ -1,0 +1,257 @@
+{
+ "n_cycles": 15,
+ "scenarios": {
+  "nominal": {
+   "dsoc0": 0.0,
+   "bias": 0.0,
+   "sig_i": 0.0,
+   "sig_v": 0.0
+  },
+  "init_err": {
+   "dsoc0": -0.3,
+   "bias": 0.0,
+   "sig_i": 0.0,
+   "sig_v": 0.0,
+   "start": 0.2
+  },
+  "sensor_bias": {
+   "dsoc0": 0.0,
+   "bias": 0.1,
+   "sig_i": 0.05,
+   "sig_v": 0.005
+  }
+ },
+ "mean_rmse_pct": {
+  "EKF-2RC": {
+   "nominal": {
+    "sensor": 1.42,
+    "model": 1.35,
+    "stuck_0": 5.88,
+    "stuck_10": 3.87,
+    "stuck_25": 3.22,
+    "stuck_40": 4.7
+   },
+   "init_err": {
+    "sensor": 1.22,
+    "model": 1.21,
+    "stuck_0": 3.69,
+    "stuck_10": 3.23,
+    "stuck_25": 3.18,
+    "stuck_40": 4.68
+   },
+   "sensor_bias": {
+    "sensor": 2.29,
+    "model": 2.48,
+    "stuck_0": 5.86,
+    "stuck_10": 4.53,
+    "stuck_25": 3.71,
+    "stuck_40": 5.92
+   }
+  },
+  "EKF+bias-2RC": {
+   "nominal": {
+    "sensor": 0.83,
+    "model": 0.82,
+    "stuck_0": 4.63,
+    "stuck_10": 3.35,
+    "stuck_25": 3.38,
+    "stuck_40": 4.79
+   },
+   "init_err": {
+    "sensor": 1.76,
+    "model": 1.76,
+    "stuck_0": 4.43,
+    "stuck_10": 3.81,
+    "stuck_25": 3.53,
+    "stuck_40": 5.03
+   },
+   "sensor_bias": {
+    "sensor": 0.83,
+    "model": 0.82,
+    "stuck_0": 4.67,
+    "stuck_10": 3.38,
+    "stuck_25": 3.36,
+    "stuck_40": 4.78
+   }
+  }
+ },
+ "worst_max_abs_pct": {
+  "EKF-2RC": {
+   "nominal": {
+    "sensor": 9.73,
+    "model": 9.36,
+    "stuck_0": 19.24,
+    "stuck_10": 14.7,
+    "stuck_25": 15.79,
+    "stuck_40": 18.13
+   },
+   "init_err": {
+    "sensor": 14.76,
+    "model": 14.76,
+    "stuck_0": 16.89,
+    "stuck_10": 23.36,
+    "stuck_25": 28.02,
+    "stuck_40": 33.0
+   },
+   "sensor_bias": {
+    "sensor": 9.85,
+    "model": 10.26,
+    "stuck_0": 19.62,
+    "stuck_10": 14.96,
+    "stuck_25": 15.58,
+    "stuck_40": 17.95
+   }
+  },
+  "EKF+bias-2RC": {
+   "nominal": {
+    "sensor": 3.29,
+    "model": 3.18,
+    "stuck_0": 20.27,
+    "stuck_10": 12.34,
+    "stuck_25": 13.2,
+    "stuck_40": 19.63
+   },
+   "init_err": {
+    "sensor": 14.75,
+    "model": 14.75,
+    "stuck_0": 24.85,
+    "stuck_10": 23.58,
+    "stuck_25": 27.78,
+    "stuck_40": 32.63
+   },
+   "sensor_bias": {
+    "sensor": 3.28,
+    "model": 3.17,
+    "stuck_0": 20.25,
+    "stuck_10": 12.3,
+    "stuck_25": 13.3,
+    "stuck_40": 19.66
+   }
+  }
+ },
+ "mean_rmse_pct_by_actual_temp": {
+  "EKF-2RC": {
+   "0": {
+    "sensor": 2.6,
+    "model": 2.46,
+    "stuck_0": 3.12,
+    "stuck_10": 3.97,
+    "stuck_25": 6.22,
+    "stuck_40": 9.73
+   },
+   "10": {
+    "sensor": 2.07,
+    "model": 1.98,
+    "stuck_0": 5.96,
+    "stuck_10": 2.17,
+    "stuck_25": 2.34,
+    "stuck_40": 5.38
+   },
+   "25": {
+    "sensor": 0.55,
+    "model": 0.51,
+    "stuck_0": 5.97,
+    "stuck_10": 3.8,
+    "stuck_25": 0.46,
+    "stuck_40": 3.04
+   },
+   "40": {
+    "sensor": 0.25,
+    "model": 0.24,
+    "stuck_0": 8.48,
+    "stuck_10": 5.51,
+    "stuck_25": 3.16,
+    "stuck_40": 0.25
+   }
+  },
+  "EKF+bias-2RC": {
+   "0": {
+    "sensor": 1.34,
+    "model": 1.31,
+    "stuck_0": 1.52,
+    "stuck_10": 4.36,
+    "stuck_25": 6.59,
+    "stuck_40": 9.72
+   },
+   "10": {
+    "sensor": 1.02,
+    "model": 1.03,
+    "stuck_0": 3.64,
+    "stuck_10": 1.16,
+    "stuck_25": 2.47,
+    "stuck_40": 5.51
+   },
+   "25": {
+    "sensor": 0.61,
+    "model": 0.58,
+    "stuck_0": 4.94,
+    "stuck_10": 2.54,
+    "stuck_25": 0.57,
+    "stuck_40": 3.16
+   },
+   "40": {
+    "sensor": 0.29,
+    "model": 0.28,
+    "stuck_0": 8.47,
+    "stuck_10": 5.15,
+    "stuck_25": 3.17,
+    "stuck_40": 0.35
+   }
+  }
+ },
+ "true_capacity_by_actual_temp": {
+  "EKF-2RC": {
+   "0": {
+    "stuck_0": 3.12,
+    "stuck_10": 4.34,
+    "stuck_25": 7.35,
+    "stuck_40": 10.26
+   },
+   "10": {
+    "stuck_0": 6.44,
+    "stuck_10": 2.17,
+    "stuck_25": 3.06,
+    "stuck_40": 5.64
+   },
+   "25": {
+    "stuck_0": 7.55,
+    "stuck_10": 4.31,
+    "stuck_25": 0.46,
+    "stuck_40": 2.39
+   },
+   "40": {
+    "stuck_0": 9.49,
+    "stuck_10": 5.88,
+    "stuck_25": 2.34,
+    "stuck_40": 0.25
+   }
+  },
+  "EKF+bias-2RC": {
+   "0": {
+    "stuck_0": 1.52,
+    "stuck_10": 4.57,
+    "stuck_25": 7.08,
+    "stuck_40": 9.93
+   },
+   "10": {
+    "stuck_0": 3.77,
+    "stuck_10": 1.16,
+    "stuck_25": 2.81,
+    "stuck_40": 5.6
+   },
+   "25": {
+    "stuck_0": 6.08,
+    "stuck_10": 2.92,
+    "stuck_25": 0.57,
+    "stuck_40": 2.98
+   },
+   "40": {
+    "stuck_0": 8.96,
+    "stuck_10": 5.32,
+    "stuck_25": 2.92,
+    "stuck_40": 0.35
+   }
+  }
+ },
+ "model_temperature_rmse_c": 0.229
+}
