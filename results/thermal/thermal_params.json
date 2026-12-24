@@ -1,0 +1,17 @@
+{
+ "one_state": {
+  "c": 118.73571818291072,
+  "r": 2.07698642882168
+ },
+ "two_state": {
+  "cc": 58.50040473433269,
+  "cs": 31.535780383359132,
+  "rcs": 0.9143517313553252,
+  "rsa": 2.0579191984306546
+ },
+ "meta": {
+  "fitted_on": "Mixed1+Mixed2 at 0/10/25/40 degC, surface temperature",
+  "heat": "2RC resistive dissipation",
+  "source": "LG HG2 (Kollmeyer et al., CC BY 4.0); derived"
+ }
+}

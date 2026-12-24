@@ -1,0 +1,277 @@
+{
+ "sensor_step_c": 0.105,
+ "max_logged_temp_c": 40.8,
+ "fit": {
+  "one_state": {
+   "c_j_per_k": 118.74,
+   "r_k_per_w": 2.077,
+   "tau_s": 246.6,
+   "train_rmse_c": 0.208
+  },
+  "two_state": {
+   "cc_j_per_k": 58.5,
+   "cs_j_per_k": 31.54,
+   "rcs_k_per_w": 0.914,
+   "rsa_k_per_w": 2.058,
+   "train_rmse_c": 0.205
+  },
+  "coupled_fit_iterations": 5
+ },
+ "identifiability": {
+  "one_state": {
+   "c": {
+    "estimate": 118.736,
+    "se": 3.733,
+    "loo_min": 117.244,
+    "loo_max": 120.947,
+    "rel_ci95_pct": 6.2
+   },
+   "r": {
+    "estimate": 2.077,
+    "se": 0.098,
+    "loo_min": 2.014,
+    "loo_max": 2.136,
+    "rel_ci95_pct": 9.3
+   }
+  },
+  "profile_factor": [
+   0.5,
+   0.7,
+   0.85,
+   1.0,
+   1.2,
+   1.5,
+   2.0
+  ],
+  "two_state_multistart": {
+   "train_rmse_mk": [
+    204.8,
+    204.8,
+    204.8,
+    204.8,
+    204.8
+   ],
+   "cc": [
+    55.8,
+    58.5,
+    58.13,
+    58.69,
+    54.48
+   ],
+   "cs": [
+    39.45,
+    31.54,
+    24.65,
+    27.14,
+    42.06
+   ],
+   "rcs": [
+    0.77,
+    0.91,
+    1.18,
+    1.06,
+    0.74
+   ],
+   "rsa": [
+    2.06,
+    2.06,
+    2.06,
+    2.06,
+    2.06
+   ]
+  },
+  "two_state_equivalent_family": {
+   "cc": [
+    24.06,
+    55.04,
+    58.71,
+    55.54
+   ],
+   "cs": [
+    10.0,
+    20.0,
+    30.0,
+    40.0
+   ],
+   "rcs": [
+    7.01,
+    1.53,
+    0.96,
+    0.76
+   ],
+   "rsa": [
+    2.06,
+    2.06,
+    2.06,
+    2.06
+   ],
+   "max_surface_difference_c": 9.5e-13
+  },
+  "profile_train_rmse_mk": {
+   "one_state": {
+    "c": [
+     272.9,
+     228.0,
+     212.4,
+     208.1,
+     213.5,
+     233.4,
+     272.7
+    ],
+    "r": [
+     437.3,
+     308.4,
+     236.5,
+     208.1,
+     253.3,
+     400.5,
+     481.6
+    ]
+   },
+   "two_state": {
+    "cc": [
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     205.1,
+     206.4,
+     208.1
+    ],
+    "cs": [
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     204.8
+    ],
+    "rcs": [
+     205.0,
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     204.8,
+     204.8
+    ],
+    "rsa": [
+     432.7,
+     303.0,
+     232.6,
+     204.8,
+     248.9,
+     393.5,
+     480.9
+    ]
+   }
+  }
+ },
+ "held_out": {
+  "n_cycles": 15,
+  "mean_rmse_const_c": 0.818,
+  "mean_rmse_1state_c": 0.205,
+  "mean_rmse_2state_c": 0.2,
+  "mean_rmse_1state_measured_overpotential_c": 0.179,
+  "worst_rmse_1state_c": 0.464,
+  "worst_abs_error_1state_c": 1.22,
+  "peak_rise_mae_1state_c": 0.379,
+  "peak_rise_mae_2state_c": 0.38,
+  "peak_rise_bias_1state_c": -0.359,
+  "cycles_better_than_constant": 15,
+  "cycles_two_state_better": 11,
+  "error_reduction_vs_constant_pct": 74.9
+ },
+ "held_out_by_cycle": {
+  "UDDS": {
+   "rmse_const_c": 0.276,
+   "rmse_1state_c": 0.115,
+   "bias_1state_c": -0.021,
+   "peak_rise_meas_c": 0.892,
+   "peak_rise_err_1state_c": -0.355
+  },
+  "HWFET": {
+   "rmse_const_c": 0.698,
+   "rmse_1state_c": 0.196,
+   "bias_1state_c": -0.016,
+   "peak_rise_meas_c": 1.553,
+   "peak_rise_err_1state_c": -0.457
+  },
+  "LA92": {
+   "rmse_const_c": 0.596,
+   "rmse_1state_c": 0.157,
+   "bias_1state_c": -0.052,
+   "peak_rise_meas_c": 1.552,
+   "peak_rise_err_1state_c": -0.398
+  },
+  "US06": {
+   "rmse_const_c": 1.672,
+   "rmse_1state_c": 0.349,
+   "bias_1state_c": 0.254,
+   "peak_rise_meas_c": 3.257,
+   "peak_rise_err_1state_c": -0.253
+  }
+ },
+ "voltage_rmse_mv_held_out": {
+  "nominal_chamber": 20.38,
+  "start_temperature": 20.57,
+  "measured_temperature": 19.22,
+  "coupled": 19.08
+ },
+ "voltage_rmse_mv_by_temp": {
+  "0": {
+   "nominal_chamber": 33.36,
+   "start_temperature": 33.36,
+   "measured_temperature": 30.35,
+   "coupled": 29.9
+  },
+  "10": {
+   "nominal_chamber": 21.93,
+   "start_temperature": 22.05,
+   "measured_temperature": 21.04,
+   "coupled": 20.96
+  },
+  "25": {
+   "nominal_chamber": 14.48,
+   "start_temperature": 15.08,
+   "measured_temperature": 14.26,
+   "coupled": 14.25
+  },
+  "40": {
+   "nominal_chamber": 10.28,
+   "start_temperature": 10.41,
+   "measured_temperature": 9.98,
+   "coupled": 9.99
+  }
+ },
+ "voltage_cycles_coupled_better_than_isothermal": "9/15",
+ "table_docv_dt": {
+  "soc_range": [
+   0.1,
+   0.9
+  ],
+  "pairs": {
+   "0-10C": {
+    "mean_mv_per_k": -0.51,
+    "min": -2.42,
+    "max": 0.26
+   },
+   "10-25C": {
+    "mean_mv_per_k": -1.14,
+    "min": -2.27,
+    "max": -0.13
+   },
+   "25-40C": {
+    "mean_mv_per_k": 0.72,
+    "min": 0.1,
+    "max": 1.8
+   }
+  },
+  "fraction_of_soc_with_one_sign": 0.0
+ },
+ "mean_square_current_10hz_over_1hz": {
+  "mean": 1.009,
+  "max": 1.065
+ }
+}
