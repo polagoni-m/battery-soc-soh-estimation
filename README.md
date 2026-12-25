@@ -150,7 +150,8 @@ Mean SOC RMSE over the 15 cycles, in % SOC:
 | all of the above | 29.65 | 1.4 | 1.57 | 1.57 | 1.79 |
 
 Worst single cycle (max |error|) and convergence are in `results/soc/summary.json`; e.g. with a
-30 % initial error the EKF-2RC entered and stayed within ±2 % after a median 102 s. Python
+30 % initial error the EKF-2RC came within ±2 % and held it for at least 600 s on 15 of 15 cycles, after a
+median 102 s; two US06 cycles later left the band, reaching 2.2 % (10 °C) and 3.4 % (0 °C). Python
 runtime per step (median, nominal scenario): EKF 35.6 us, UKF 106.2 us; the C EKF takes 91.4 ns
 per step. All three timings are from the run that wrote the committed results, on the host PC
 (x86-64, gcc -O2 for C; not a microcontroller figure); they change with machine and load, unlike
@@ -187,7 +188,7 @@ tested on the eighth.
 | No update (nominal 740 mAh) | 102.77 mAh | 14.01 % | |
 
 The two anomalous checkpoints (cell 2 at 7400 cycles, cell 5 at 5000) are abrupt 1C-capacity
-drops that the pseudo-OCV curve does not show; they are kept in the MAE. The RLS estimator is
+drops that the pseudo-OCV curve does not show; they are kept in the MAE. With them included, the largest ridge error is 86.27 mAh (11.73 % SOH). The RLS estimator is
 biased because ageing shifts the electrode balance, so a fresh-cell OCV-SOC map assigns the wrong
 SOC to a voltage.
 
@@ -277,8 +278,9 @@ cell) is much less electrolyte-limited than the M50 parameter set.
 ![PyBaMM US06](results/pybamm/pybamm_US06.png)
 
 What the comparison says:
-- For voltage prediction on this cell the fitted 2RC ECM has 1.8-12x lower RMSE than a physics
-  model borrowed from a different cell, even after fitting four scalars.
+- For voltage prediction on this cell the fitted 2RC ECM has 1.8-4.5x lower RMSE on the two held-out cycles
+  than a physics model borrowed from a different cell, even after fitting four scalars (1.8-12x when the HPPC
+  window, which the ECM was identified on, is included).
 - The ECM's own error grows at low SOC (UDDS dynamic RMSE 25.7 mV below 10 % SOC vs 7.8 mV above
   30 %), where the SPMe shows the negative-particle surface stoichiometry pulling away from the
   particle average (solid-diffusion limitation) - behaviour a fixed set of RC time constants does
@@ -371,7 +373,7 @@ Ageing enters as less capacity and more resistance.
 
 ![Closed loop with and without the limiter](results/limits/closed_loop.gif)
 
-*Simulated: 85 % SOH cell at 40 °C ambient, 18 A for 40 s in every minute. Without the limiter the cell
+*Simulated: 85 % SOH cell at 40 °C ambient, 18 A for 40 s in every minute, 1500 s in total. Without the limiter the cell
 reaches 59.02 °C and trips the BMS under-voltage fault at 562.1 s after 5.52 Wh; with it the cell stays at
 or below 52.4 °C, never trips, and delivers 6.28 Wh. Thermal constants of the test rig (section 8).*
 
@@ -397,13 +399,13 @@ too low a voltage and the limit is conservative).
 **Held-out drive cycles.** From the EKF state, terminal voltage 2, 10 and 30 s ahead is predicted with
 12.19, 12.58 and 13.93 mV mean RMSE (15 held-out cycles, future current known).
 
-**Check on the simulated plant** (same equations, 0.1 s step; 5670 limits over 15 SOC from 0 to 97 %,
+**Check on the simulated plant** (same equations, 0.1 s step; 5670 limits, 4779 of them above 0 A, over 15 SOC from 0 to 97 %,
 7 temperatures, 3 ages, 3 load histories):
 
 | | result |
 |---|---|
 | largest voltage excess when holding the limit | 1.362 mV; no SOC, temperature or charge-rate violation |
-| limits set by a prediction (the rest are the current rating) | 3213; all 3213 violate a constraint 2 % above |
+| limits set by a prediction (the rest are the current rating) | 3213; all 3213 violate a constraint 2 % above (2457 of 2457 for the limits above 0 A) |
 | brute-force current scan with separately written constraint checks | 1296 of 1296 limits agree within one scan step (1/200 of the rating) |
 | one-shot formula with frozen parameters instead of bisection | 386 of 4779 exceed the voltage limit by more than 1 mV, up to 82.4 mV |
 | fresh-cell limits applied to aged cells | 682 of 3186 exceed it by more than 1 mV, up to 856.5 mV |
